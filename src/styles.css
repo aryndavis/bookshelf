@@ -1483,3 +1483,37 @@ legend {
 .public-status.is-out {
   background: var(--pink, #ffc2dd);
 }
+
+/* Barcode scanner: the camera view in a modal, with a box to aim the barcode at. */
+.scan-button {
+  display: block;
+  margin: 10px 0 14px;
+}
+.scanner {
+  width: min(420px, calc(100vw - 32px));
+  padding: 16px;
+  border: 3px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.scanner::backdrop {
+  background: rgba(59, 35, 70, 0.6);
+}
+.scanner-view {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  background: var(--ink);
+}
+.scanner-view video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.scanner-target {
+  position: absolute;
+  inset: 30% 12%;
+  border: 3px dashed var(--yellow);
+}
