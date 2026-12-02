@@ -7,6 +7,7 @@ A cozy, pixel-art catalog for my physical book collection. It keeps track of eve
 - **Book catalog:** every book as a cute pixel cover with a little icon for its genre, its title and the author's last name, plus search, filters (on the shelf, checked out, overdue) and sorting. Long titles drop the subtitle, wrap to three lines and end with “…”.
 - **Genre key:** the **Genre key** bookmark (with a tassel) beside the “All books” heading opens a key to the icons, with how many of your books are in each genre. A genre that isn't on the list gets the open book.
 - **New arrivals shelf:** books added in the last 45 days (hidden while every book is new), plus a quick “add a book you just bought” slot.
+- **Changelog:** the big changes to the library, newest first, for anyone visiting. New entries go in `src/lib/changelog.ts`.
 - **Scan barcodes:** tap **Scan barcode** on the Add a book page and point your phone at the barcode on the back cover. The ISBN is read on your phone (nothing is uploaded), checked, and looked up right away. It works in every browser, including Safari on iPhone.
 - **Add books fast:** type an ISBN to fill in the title, author, genre, year and pages from [Open Library](https://openlibrary.org). Then pick a cover color and pattern (or hit **Surprise me**) and watch the preview update. Use **Add & start another** to enter a whole stack.
 - **Details filled in for you:** add a book with the genre, year or pages left blank and they're looked up on Open Library (by ISBN, then by title and author). **Fill in missing details** on the Backup page does the same for books already in the library. Anything you typed is kept.
@@ -31,6 +32,8 @@ Taken in demo mode (sample books) from the production build at 1280×800. Update
 | ![Books I'm borrowing, grouped by who or where they're from](docs/screenshots/borrowing.jpg) | ![Add a book form](docs/screenshots/add-book.jpg) |
 | **Backup** | **Genre key** |
 | ![Backup, export and fill in missing details](docs/screenshots/backup.jpg) | ![The genre key, opened from the bookmark](docs/screenshots/genre-key.jpg) |
+| **Changelog** | |
+| ![The changelog, newest first, one pixel window per change](docs/screenshots/changelog.jpg) | |
 
 ## Run it
 

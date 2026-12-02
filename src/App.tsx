@@ -7,6 +7,7 @@ import OwnerOnly from './components/OwnerOnly'
 import Panel from './components/Panel'
 import BookPage from './pages/BookPage'
 import Catalog from './pages/Catalog'
+import Changelog from './pages/Changelog'
 import Login from './pages/Login'
 import SignIn from './pages/SignIn'
 import { LibraryProvider, useLibrary } from './state/LibraryContext'
@@ -94,6 +95,7 @@ function Gate() {
             </OwnerOnly>
           }
         />
+        <Route path="changelog" element={<Changelog />} />
         <Route path="signin" element={<SignIn />} />
         <Route path="*" element={<NotInCatalog message="This page wandered off the shelf." />} />
       </Route>

@@ -47,6 +47,7 @@ export default function Layout() {
               <NavLink to="/backup">Backup</NavLink>
             </>
           )}
+          <NavLink to="/changelog">Changelog</NavLink>
         </nav>
         {canEdit ? (
           <Link to="/add" className="pixel-button add-button">
