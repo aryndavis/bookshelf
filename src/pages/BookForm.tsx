@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import BookCover, { PALETTE } from '../components/BookCover'
 import NotInCatalog from '../components/NotInCatalog'
@@ -9,6 +9,9 @@ import { fillBlanks, hasBlanks, lookupDetails, lookupIsbn, normalizeIsbn, type L
 import { READING_LABELS } from '../lib/reading'
 import { COVER_COLORS, COVER_PATTERNS, READING_STATUSES, type Book, type BookInput, type CoverColor, type CoverPattern, type ReadingStatus } from '../lib/types'
 import { useLibrary } from '../state/LibraryContext'
+
+// The camera scanner (and its barcode reader) loads only when it's opened.
+const BarcodeScanner = lazy(() => import('../components/BarcodeScanner'))
 
 
 const blank = (): BookInput => ({
@@ -90,6 +93,17 @@ function BookFormInner({ existing }: { existing?: Book }) {
   }, [focusTitle])
   const genres = [...new Set(books.map((b) => b.genre).filter(Boolean))].sort()
 
+  const [scanning, setScanning] = useState(false)
+  const closeScanner = useCallback(() => setScanning(false), [])
+  // A scanned ISBN goes in the field and is looked up right away. (The latest runLookup, through a ref, so the
+  // scanner's callback stays the same and the camera doesn't restart on every keystroke.)
+  const lookupLatest = useRef<(isbn: string) => void>(() => {})
+  const onScan = useCallback((isbn: string) => {
+    setScanning(false)
+    setDraft((d) => ({ ...d, isbn }))
+    lookupLatest.current(isbn)
+  }, [])
+
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }))
 
   const cancelLookup = () => {
@@ -97,8 +111,8 @@ function BookFormInner({ existing }: { existing?: Book }) {
     setLookup({ state: 'idle', message: '' })
   }
 
-  const runLookup = async () => {
-    const isbn = normalizeIsbn(draft.isbn)
+  const runLookup = async (scanned?: string) => {
+    const isbn = normalizeIsbn(scanned ?? draft.isbn)
     if (!isbn) return setLookup({ state: 'done', message: 'Enter a 10 or 13 digit ISBN first.' })
     const run = ++lookupRun.current
     const started = draft
@@ -129,6 +143,9 @@ function BookFormInner({ existing }: { existing?: Book }) {
       setLookup({ state: 'done', message: (e as Error).message })
     }
   }
+  useEffect(() => {
+    lookupLatest.current = runLookup
+  })
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -201,11 +218,19 @@ function BookFormInner({ existing }: { existing?: Book }) {
                     }}
                     placeholder="978…"
                   />
-                  <button type="button" className="pixel-button secondary" onClick={runLookup} disabled={lookup.state === 'busy'}>
+                  <button type="button" className="pixel-button secondary" onClick={() => runLookup()} disabled={lookup.state === 'busy'}>
                     Look up
                   </button>
                 </span>
               </label>
+              <button type="button" className="pixel-button secondary scan-button" onClick={() => setScanning(true)}>
+                Scan barcode
+              </button>
+              {scanning && (
+                <Suspense fallback={null}>
+                  <BarcodeScanner onScan={onScan} onClose={closeScanner} />
+                </Suspense>
+              )}
               <p className="hint" aria-live="polite">
                 {lookup.message || 'Usually on the back cover above the barcode.'}
               </p>
