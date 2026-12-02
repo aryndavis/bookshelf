@@ -1,0 +1,46 @@
+// The big changes to the library, newest first, shown on the Changelog page. Add an entry for anything a visitor
+// would notice; fixes behind the scenes don't need one.
+
+export interface Change {
+  /** ISO date (YYYY-MM-DD) it went live. */
+  date: string
+  title: string
+  body: string
+}
+
+export const CHANGES: Change[] = [
+  {
+    date: '2026-12-02',
+    title: 'Scan a book’s barcode',
+    body: 'Adding a book is faster now: I tap Scan barcode, point my phone at the back cover, and the title, author and the rest fill in from Open Library.',
+  },
+  {
+    date: '2026-11-04',
+    title: 'Faster pages and a calmer New Arrivals shelf',
+    body: 'Pages load faster, the search box fits on every screen, and the New Arrivals shelf hides itself while every book is new.',
+  },
+  {
+    date: '2026-10-27',
+    title: 'Genre icons on every cover',
+    body: 'Each cover now shows a little pixel icon for its genre, plus the title and the author’s last name. The Genre key bookmark explains the icons.',
+  },
+  {
+    date: '2026-10-27',
+    title: 'Borrowing and reading status',
+    body: 'A new Borrowing tab keeps track of books lent to me and when they’re due back. Every book can be marked Read, Reading or To be read, and missing details fill in from Open Library.',
+  },
+  {
+    date: '2026-10-20',
+    title: 'Open to visitors',
+    body: 'Anyone can browse the catalog now and see whether a book is on the shelf or checked out. Only I can add or lend books, and who has what stays private. The library also got its own icon: a pink book.',
+  },
+  {
+    date: '2026-10-19',
+    title: 'The library opens',
+    body: 'My shelves became a book catalog: a pixel cover for every book, search and filters, and lending with a checked-out stamp and a date-due card. Typing an ISBN fills in the rest.',
+  },
+]
+
+/** "Dec 2, 2026" (read as a calendar date, so it never shifts a day in another time zone). */
+export const changeDate = (date: string) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })

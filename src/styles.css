@@ -1517,3 +1517,18 @@ legend {
   inset: 30% 12%;
   border: 3px dashed var(--yellow);
 }
+
+/* Changelog: one pixel window per change, newest first. */
+.changelog {
+  display: grid;
+  gap: 22px;
+  max-width: 720px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.change-date {
+  margin: 0 0 4px;
+  font: 1.25rem var(--terminal);
+  color: var(--pink-deep);
+}
