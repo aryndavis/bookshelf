@@ -1517,6 +1517,11 @@ legend {
   inset: 30% 12%;
   border: 3px dashed var(--yellow);
 }
+.scanner-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 
 /* Changelog: one pixel window per change, newest first. */
 .changelog {

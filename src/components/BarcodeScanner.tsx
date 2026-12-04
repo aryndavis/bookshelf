@@ -1,7 +1,7 @@
 // The camera view for scanning a book's barcode. Everything happens on this device: the camera picture is read in
 // the page and never sent anywhere. Barcodes are read by ZXing (WebAssembly), served by this site, so it works the
 // same in every browser, including Safari, which has no built-in barcode reader.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { BarcodeDetector, prepareZXingModule } from 'barcode-detector/ponyfill'
 import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url'
 import { isbnFromBarcode } from '../lib/barcode'
@@ -11,12 +11,28 @@ prepareZXingModule({ overrides: { locateFile: (path, prefix) => (path.endsWith('
 
 /** How often the camera picture is checked for a barcode. */
 const SCAN_EVERY_MS = 200
+/** Failed reads in a row, once the camera is running, before the reader counts as broken rather than warming up. */
+const BROKEN_AFTER = 15
+/**
+ * Without a size, phones (Safari on iPhone especially) send a 640×480 picture, where a book barcode's thin bars
+ * blur together and never read. Asking for HD makes each bar several pixels wide.
+ */
+const CAMERA: MediaTrackConstraints = { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }
+
+const NOT_A_BOOK = 'That barcode isn’t a book’s. Try the one on the back cover.'
 
 export default function BarcodeScanner({ onScan, onClose }: { onScan: (isbn: string) => void; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const video = useRef<HTMLVideoElement>(null)
+  const photoInput = useRef<HTMLInputElement>(null)
+  const detector = useRef<BarcodeDetector | null>(null)
+  /** Stops the live camera; set while it's running. */
+  const stopCamera = useRef<() => void>(() => {})
   const hasCamera = Boolean(navigator.mediaDevices?.getUserMedia)
-  const [message, setMessage] = useState(hasCamera ? 'Starting the camera…' : 'This browser can’t use the camera. Type the ISBN instead.')
+  const [message, setMessage] = useState(hasCamera ? 'Starting the camera…' : 'This browser can’t use the live camera. Take a photo of the barcode, or type the ISBN.')
+  const [reading, setReading] = useState(false)
+
+  detector.current ??= new BarcodeDetector({ formats: ['ean_13'] })
 
   useEffect(() => {
     dialog.current?.showModal()
@@ -24,45 +40,77 @@ export default function BarcodeScanner({ onScan, onClose }: { onScan: (isbn: str
     let stream: MediaStream | null = null
     let timer = 0
     let stopped = false
-    const detector = new BarcodeDetector({ formats: ['ean_13'] })
+    let failures = 0
+
+    const stop = () => {
+      stopped = true
+      window.clearTimeout(timer)
+      stream?.getTracks().forEach((track) => track.stop())
+    }
+    stopCamera.current = stop
 
     const scan = async () => {
       if (stopped) return
-      try {
-        const found = video.current && video.current.readyState >= 2 ? await detector.detect(video.current) : []
-        const isbn = found.map((code) => isbnFromBarcode(code.rawValue)).find(Boolean)
-        if (isbn && !stopped) return onScan(isbn)
-        if (found.length && !stopped) setMessage('That barcode isn’t a book’s. Try the one on the back cover.')
-      } catch {
-        // A frame that can't be read yet (the camera is still warming up); try the next one.
+      const frame = video.current
+      if (frame && frame.readyState >= 2) {
+        try {
+          const found = await detector.current!.detect(frame)
+          failures = 0
+          const isbn = found.map((code) => isbnFromBarcode(code.rawValue)).find(Boolean)
+          if (isbn && !stopped) return onScan(isbn)
+          if (found.length && !stopped) setMessage(NOT_A_BOOK)
+        } catch {
+          // A frame can fail while the camera warms up. Many in a row means the reader itself isn't working.
+          if (++failures === BROKEN_AFTER && !stopped) setMessage('The barcode reader couldn’t start. Take a photo of the barcode instead, or type the ISBN.')
+        }
       }
       timer = window.setTimeout(scan, SCAN_EVERY_MS)
     }
 
     navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: 'environment' }, audio: false })
+      .getUserMedia({ video: CAMERA, audio: false })
       .then(async (camera) => {
         stream = camera
-        if (stopped || !video.current) return
+        if (stopped || !video.current) return stop()
+        // Keep refocusing as the book moves, where the browser allows it (Chrome on Android; Safari focuses on its own).
+        const [track] = camera.getVideoTracks()
+        const focusModes = (track.getCapabilities?.() as { focusMode?: string[] } | undefined)?.focusMode
+        if (focusModes?.includes('continuous')) await track.applyConstraints({ advanced: [{ focusMode: 'continuous' } as MediaTrackConstraintSet] }).catch(() => {})
         video.current.srcObject = camera
         await video.current.play()
-        setMessage('Point the camera at the barcode on the back cover.')
+        setMessage('Hold the barcode inside the box, about a hand’s length away, until it focuses.')
         scan()
       })
       .catch((error: Error) => {
+        if (stopped) return
         setMessage(
           error.name === 'NotAllowedError'
-            ? 'Camera access is off. Allow it in your browser’s settings, or type the ISBN instead.'
-            : 'No camera available. Type the ISBN instead.',
+            ? 'Camera access is off. Take a photo of the barcode instead, or allow the camera in your browser’s settings.'
+            : 'No live camera available. Take a photo of the barcode, or type the ISBN.',
         )
       })
 
-    return () => {
-      stopped = true
-      window.clearTimeout(timer)
-      stream?.getTracks().forEach((track) => track.stop())
-    }
+    return stop
   }, [hasCamera, onScan])
+
+  /** Reads the barcode from a photo taken with the phone's own camera, which focuses better than the live view. */
+  const readPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setReading(true)
+    setMessage('Reading the photo…')
+    try {
+      const found = await detector.current!.detect(file)
+      const isbn = found.map((code) => isbnFromBarcode(code.rawValue)).find(Boolean)
+      if (isbn) return onScan(isbn)
+      setMessage(found.length ? NOT_A_BOOK : 'No barcode found in that photo. Try again closer, with the barcode filling most of the picture.')
+    } catch {
+      setMessage('That photo couldn’t be read. Try another, or type the ISBN.')
+    } finally {
+      setReading(false)
+    }
+  }
 
   return (
     // Escape closes a modal dialog by itself; onCancel keeps the page's state in step.
@@ -71,10 +119,27 @@ export default function BarcodeScanner({ onScan, onClose }: { onScan: (isbn: str
         <video ref={video} muted playsInline aria-hidden="true" />
         <span className="scanner-target" aria-hidden="true" />
       </div>
-      <p className="hint" aria-live="polite">{message}</p>
-      <button type="button" className="pixel-button secondary" onClick={onClose}>
-        Cancel
-      </button>
+      <p className="hint" aria-live="polite">
+        {message}
+      </p>
+      <div className="scanner-buttons">
+        <button
+          type="button"
+          className="pixel-button"
+          disabled={reading}
+          onClick={() => {
+            // The phone's camera app needs the camera, so the live view lets go of it first.
+            stopCamera.current()
+            photoInput.current?.click()
+          }}
+        >
+          Take a photo
+        </button>
+        <button type="button" className="pixel-button secondary" onClick={onClose}>
+          Cancel
+        </button>
+      </div>
+      <input ref={photoInput} type="file" accept="image/*" capture="environment" hidden onChange={readPhoto} />
     </dialog>
   )
 }
