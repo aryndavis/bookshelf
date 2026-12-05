@@ -1518,6 +1518,7 @@ legend {
   border: 3px dashed var(--yellow);
 }
 .scanner-buttons {
+  margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
