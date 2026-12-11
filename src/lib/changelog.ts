@@ -10,6 +10,11 @@ export interface Change {
 
 export const CHANGES: Change[] = [
   {
+    date: '2026-12-11',
+    title: 'One copy of each book',
+    body: 'The library won’t take the same book twice. If I scan or type a book that’s already on the shelf, it says so and links to the copy I have.',
+  },
+  {
     date: '2026-12-02',
     title: 'Scan a book’s barcode',
     body: 'Adding a book is faster now: I tap Scan barcode, point my phone at the back cover, and the title, author and the rest fill in from Open Library.',

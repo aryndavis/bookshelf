@@ -11,6 +11,8 @@ export function fakeSupabase(
   options: {
     userId?: string
     beforeInsert?: (table: string, row: Row, existing: Row[]) => string | null
+    /** Like beforeInsert, for an update: the row as it would be after the change, and the table's other rows. */
+    beforeUpdate?: (table: string, row: Row, others: Row[]) => string | null
     /** Foreign keys declared `on delete cascade`: deleting from a table also deletes the child rows that point at it. */
     cascades?: Record<string, { table: string; column: string }[]>
     /** Like the project's "Max rows" API setting: no answer has more rows than this, whatever range was asked for. */
@@ -65,6 +67,10 @@ export function fakeSupabase(
           out.push(row)
         }
       } else if (op === 'update') {
+        for (const row of matches) {
+          const problem = options.beforeUpdate?.(table, { ...row, ...(payload as Row) }, rows.filter((r) => r !== row))
+          if (problem) return { data: null, error: { message: problem, code: '23505' } }
+        }
         for (const row of matches) Object.assign(row, payload)
         out = matches
       } else if (op === 'delete') {

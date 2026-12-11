@@ -1,5 +1,6 @@
 import { addDays, today } from './dates'
 import type { Book, Borrowing, LibraryStore, Loan } from './types'
+import { DUPLICATE_BOOK, findDuplicate } from './books'
 
 // Demo mode: used until Supabase is configured. Data stays in this browser only.
 export const STORAGE_KEY = 'bookshelf-demo-v1'
@@ -138,6 +139,7 @@ export function demoStore(): LibraryStore {
     },
     async addBook(input) {
       const current = latest()
+      if (findDuplicate(current.books, input)) throw new Error(DUPLICATE_BOOK)
       const created: Book = { ...input, id: newId(), createdAt: now() }
       save({ ...current, books: [created, ...current.books] })
       return created
@@ -146,6 +148,7 @@ export function demoStore(): LibraryStore {
       const current = latest()
       const existing = current.books.find((b) => b.id === id)
       if (!existing) throw new Error('Book not found.')
+      if (findDuplicate(current.books, input, id)) throw new Error(DUPLICATE_BOOK)
       const updated = { ...existing, ...input }
       save({ ...current, books: current.books.map((b) => (b.id === id ? updated : b)) })
       return updated

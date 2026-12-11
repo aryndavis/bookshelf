@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { DUPLICATE_BOOK } from './books'
 import type { Book, BookInput, Borrowing, BorrowingInput, LibraryStore, Loan, LoanInput } from './types'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
@@ -132,7 +133,8 @@ const MISSING_TABLE = new Set(['PGRST205', '42P01'])
 const MISSING_COLUMN = new Set(['PGRST204', '42703'])
 
 const friendly = (error: { message: string; code?: string }) => {
-  if (error.code === '23505') return new Error('That book is already checked out.')
+  // Unique rules: one open loan per book (schema.sql) and one copy of each book (update-2026-12.sql).
+  if (error.code === '23505') return new Error(error.message.includes('books_one_') ? DUPLICATE_BOOK : 'That book is already checked out.')
   if (MISSING_COLUMN.has(error.code ?? '') && error.message.includes('reading_status')) {
     return new Error('The database needs an update first: run supabase/update-2026-10.sql in the Supabase SQL Editor.')
   }
