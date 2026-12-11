@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import BookCover, { PALETTE } from '../components/BookCover'
 import NotInCatalog from '../components/NotInCatalog'
 import Panel from '../components/Panel'
-import { pick } from '../lib/books'
+import { findDuplicate, pick } from '../lib/books'
 import { today } from '../lib/dates'
 import { fillBlanks, hasBlanks, lookupDetails, lookupIsbn, normalizeIsbn, type LookupResult } from '../lib/openLibrary'
 import { READING_LABELS } from '../lib/reading'
@@ -78,6 +78,8 @@ function BookFormInner({ existing }: { existing?: Book }) {
   const navigate = useNavigate()
   const [draft, setDraft] = useState<Draft>(() => toDraft(existing ?? blank()))
   const [error, setError] = useState<string | null>(null)
+  // The book already in the library that this one would repeat, shown with a link to it instead of saving.
+  const [duplicate, setDuplicate] = useState<Book | null>(null)
   const [busy, setBusy] = useState(false)
   const [lookup, setLookup] = useState<{ state: 'idle' | 'busy' | 'done'; message: string }>({ state: 'idle', message: '' })
   const [added, setAdded] = useState<string | null>(null)
@@ -137,7 +139,12 @@ function BookFormInner({ existing }: { existing?: Book }) {
           pages: fillBlank('pages', found.pages?.toString()),
         }
       })
-      setLookup({ state: 'done', message: `Found “${found.title}”. Check the details below.` })
+      // Warn right away (most often after a scan) instead of only when saving.
+      const twin = findDuplicate(books, { title: found.title, author: found.author, isbn }, existing?.id)
+      setLookup({
+        state: 'done',
+        message: twin ? `“${twin.title}” is already in the library.` : `Found “${found.title}”. Check the details below.`,
+      })
     } catch (e) {
       if (run !== lookupRun.current) return
       setLookup({ state: 'done', message: (e as Error).message })
@@ -151,7 +158,13 @@ function BookFormInner({ existing }: { existing?: Book }) {
     event.preventDefault()
     const another = (event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'another'
     const parsed = parseDraft(draft)
+    setDuplicate(null)
     if (typeof parsed === 'string') return setError(parsed)
+    const twin = findDuplicate(books, parsed, existing?.id)
+    if (twin) {
+      setError(null)
+      return setDuplicate(twin)
+    }
     setBusy(true)
     setError(null)
     try {
@@ -321,6 +334,11 @@ function BookFormInner({ existing }: { existing?: Book }) {
             {error && (
               <p className="form-error" role="alert">
                 {error}
+              </p>
+            )}
+            {duplicate && (
+              <p className="form-error" role="alert">
+                “{duplicate.title}” is already in the library. <Link to={`/book/${duplicate.id}`}>See it on the shelf →</Link>
               </p>
             )}
             <div className="form-buttons">

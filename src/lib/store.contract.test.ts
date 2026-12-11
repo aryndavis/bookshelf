@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeSupabase } from '../test/fakeSupabase'
 import { MemoryStorage } from '../test/memoryStorage'
+import { DUPLICATE_BOOK, isbn13, matchKey } from './books'
 import { STORAGE_KEY, demoStore } from './demoStore'
 import { supabaseStore } from './supabase'
 import type { BookInput, BorrowingInput, LibraryStore } from './types'
@@ -36,12 +37,23 @@ const borrowingInput = (patch: Partial<BorrowingInput> = {}): BorrowingInput => 
   ...patch,
 })
 
+// The unique indexes in supabase/update-2026-12.sql: one book per ISBN, and per title and author.
+const repeatsABook = (row: Record<string, unknown>, others: Record<string, unknown>[]) => {
+  const isbn = row.isbn ? isbn13(String(row.isbn)) : null
+  if (isbn && others.some((b) => b.isbn && isbn13(String(b.isbn)) === isbn)) return 'duplicate key value violates unique constraint "books_one_per_isbn"'
+  const same = (a: unknown, b: unknown) => matchKey(String(a)) === matchKey(String(b))
+  if (others.some((b) => same(b.title, row.title) && same(b.author, row.author))) return 'duplicate key value violates unique constraint "books_one_per_title_author"'
+  return null
+}
+
 function libraryDatabase({ maxRows }: { maxRows?: number } = {}) {
   return fakeSupabase({
     maxRows,
     userId: '11111111-1111-1111-1111-111111111111',
     cascades: { books: [{ table: 'loans', column: 'book_id' }] },
+    beforeUpdate: (table, row, others) => (table === 'books' ? repeatsABook(row, others) : null),
     beforeInsert: (table, row, existing) => {
+      if (table === 'books') return repeatsABook(row, existing)
       if (table !== 'loans') return null
       if (existing.some((loan) => loan.book_id === row.book_id && !loan.returned_on)) return 'duplicate key value violates unique constraint "loans_one_open_loan_per_book"'
       return null
@@ -96,6 +108,27 @@ describe.each(implementations)('%s', (_name, makeStore) => {
     expect((await store.load()).books[0].title).toBe('Matilda (anniversary edition)')
   })
 
+  it('refuses the same book twice: the same ISBN in either form, or the same title and author', async () => {
+    await store.addBook(bookInput())
+    await expect(store.addBook(bookInput({ isbn: '0142410373', title: 'Matilda (paperback)' }))).rejects.toThrow(DUPLICATE_BOOK)
+    await expect(store.addBook(bookInput({ isbn: '9780140327595', title: 'MATILDA!', author: 'roald dahl' }))).rejects.toThrow(DUPLICATE_BOOK)
+    expect((await store.load()).books).toHaveLength(1)
+  })
+
+  it('allows a different book with the same title, or one with no ISBN', async () => {
+    await store.addBook(bookInput())
+    await store.addBook(bookInput({ isbn: null, title: 'Matilda', author: 'Someone Else' }))
+    await store.addBook(bookInput({ isbn: null, title: 'The BFG' }))
+    expect((await store.load()).books).toHaveLength(3)
+  })
+
+  it('refuses an edit that would make a book repeat another, but saves a book unchanged', async () => {
+    const matilda = await store.addBook(bookInput())
+    const bfg = await store.addBook(bookInput({ isbn: null, title: 'The BFG' }))
+    await expect(store.updateBook(bfg.id, bookInput({ isbn: null }))).rejects.toThrow(DUPLICATE_BOOK)
+    await expect(store.updateBook(matilda.id, bookInput({ notes: 'signed' }))).resolves.toMatchObject({ notes: 'signed' })
+  })
+
   it('checks a book out and back in, then lets it go out again', async () => {
     // Arrange
     const book = await store.addBook(bookInput())
@@ -128,7 +161,7 @@ describe.each(implementations)('%s', (_name, makeStore) => {
   })
 
   it('deleting a book deletes its loan history', async () => {
-    const keep = await store.addBook(bookInput({ title: 'Survivor' }))
+    const keep = await store.addBook(bookInput({ title: 'Survivor', isbn: null }))
     const book = await store.addBook(bookInput())
     await store.checkOut(book.id, loanInput)
     await store.checkOut(keep.id, loanInput)
@@ -286,7 +319,7 @@ describe('demo store: when browser storage misbehaves', () => {
 
     // Act
     const added = await store.addBook(bookInput())
-    const second = await store.addBook(bookInput({ title: 'Survivor' }))
+    const second = await store.addBook(bookInput({ title: 'Survivor', isbn: null }))
 
     // Assert: both books are kept in memory, and nothing older overwrote them
     expect((await store.load()).books.map((b) => b.id)).toEqual([second.id, added.id])
@@ -296,7 +329,8 @@ describe('demo store: when browser storage misbehaves', () => {
     storage.failReads = true
     storage.failWrites = true
     const store = demoStore()
-    const added = await store.addBook(bookInput())
+    // The sample library loads (it already has Matilda), so add a book it doesn't have.
+    const added = await store.addBook(bookInput({ title: 'Survivor', isbn: null }))
     expect((await store.load()).books).toContainEqual(added)
   })
 
@@ -305,8 +339,8 @@ describe('demo store: when browser storage misbehaves', () => {
     const thisTab = demoStore()
     const otherTab = demoStore()
 
-    await otherTab.addBook(bookInput({ title: 'From the other tab' }))
-    await thisTab.addBook(bookInput({ title: 'From this tab' }))
+    await otherTab.addBook(bookInput({ title: 'From the other tab', isbn: null }))
+    await thisTab.addBook(bookInput({ title: 'From this tab', isbn: '9780140327595' }))
 
     expect((await thisTab.load()).books.map((b) => b.title).sort()).toEqual(['From the other tab', 'From this tab'])
   })
