@@ -130,7 +130,7 @@ export default function Backup() {
             <button type="button" className="pixel-button" onClick={() => downloadCsv(books, loans)}>
               Catalog spreadsheet (.csv)
             </button>
-            <button type="button" className="pixel-button secondary" onClick={() => downloadJson(books, loans, borrowings ?? [])}>
+            <button type="button" className="pixel-button secondary" onClick={() => downloadJson(books, loans, borrowings)}>
               Full backup (.json)
             </button>
           </div>

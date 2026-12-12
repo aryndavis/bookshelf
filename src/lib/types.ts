@@ -62,8 +62,8 @@ export type BorrowingInput = Omit<Borrowing, 'id' | 'returnedOn' | 'createdAt'>
 export interface LibraryData {
   books: Book[]
   loans: Loan[]
-  /** Null when the database isn't set up for them yet (supabase/update-2026-10.sql not run). */
-  borrowings: Borrowing[] | null
+  /** Books lent to the owner (always empty for visitors). */
+  borrowings: Borrowing[]
 }
 
 /** Where the library's data lives: Supabase in real use, or this browser in demo mode. */
