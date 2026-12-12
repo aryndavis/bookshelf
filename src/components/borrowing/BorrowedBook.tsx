@@ -35,7 +35,7 @@ export default function BorrowedBook({ borrowing }: { borrowing: Borrowing }) {
         <span className="borrowed-actions">
           {confirmRemove ? (
             <>
-              <button type="button" className="pixel-button danger small" disabled={busy} onClick={() => run(() => deleteBorrowing(borrowing.id))}>
+              <button type="button" className="pixel-button danger small" disabled={busy} onClick={() => run(() => deleteBorrowing(borrowing.id), { keepBusy: true })}>
                 Yes, remove
               </button>
               <button type="button" className="pixel-button secondary small" onClick={() => setConfirmRemove(false)}>
@@ -44,7 +44,7 @@ export default function BorrowedBook({ borrowing }: { borrowing: Borrowing }) {
             </>
           ) : (
             <>
-              <button type="button" className="pixel-button return-button small" disabled={busy} onClick={() => run(() => giveBack(borrowing.id, today()))}>
+              <button type="button" className="pixel-button return-button small" disabled={busy} onClick={() => run(() => giveBack(borrowing.id, today()), { keepBusy: true })}>
                 ↩ Gave it back
               </button>
               <button type="button" className="pixel-button secondary small" onClick={() => setConfirmRemove(true)} aria-label={`Remove ${borrowing.title}`}>

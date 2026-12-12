@@ -31,7 +31,7 @@ export default function CheckOutForm({ book, onDone }: { book: Book; onDone: (lo
     if (!loanedOn) return setError('When did it go out?')
     if (loanedOn > today()) return setError('The checkout date can’t be in the future.')
     if (dueOn && dueOn < loanedOn) return setError('The due date can’t be before the checkout date.')
-    const loan = await run(() => checkOut(book.id, { borrower: borrower.trim(), contact: contact.trim(), loanedOn, dueOn: dueOn || null, notes: notes.trim() }))
+    const loan = await run(() => checkOut(book.id, { borrower: borrower.trim(), contact: contact.trim(), loanedOn, dueOn: dueOn || null, notes: notes.trim() }), { keepBusy: true })
     if (loan) onDone(loan)
   }
 

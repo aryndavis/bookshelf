@@ -17,7 +17,7 @@ export default function Login({ embedded = false, reason }: { embedded?: boolean
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    run(() => signIn(email.trim(), password))
+    run(() => signIn(email.trim(), password), { keepBusy: true })
   }
 
   return (

@@ -19,7 +19,7 @@ export default function OnLoan({ loan, onReturned }: { loan: Loan; onReturned: (
     event.preventDefault()
     if (!returnedOn) return setError('When did it come back?')
     if (returnedOn < loan.loanedOn) return setError('It can’t come back before it went out.')
-    const returned = await run(() => returnLoan(loan.id, returnedOn))
+    const returned = await run(() => returnLoan(loan.id, returnedOn), { keepBusy: true })
     if (returned) onReturned(returned)
   }
 
