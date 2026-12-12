@@ -1,79 +1,21 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import BookCover, { PALETTE } from '../components/BookCover'
-import NotInCatalog from '../components/NotInCatalog'
-import Panel from '../components/Panel'
-import { findDuplicate, pick } from '../lib/books'
-import { today } from '../lib/dates'
-import { fillBlanks, hasBlanks, lookupDetails, lookupIsbn, normalizeIsbn, type LookupResult } from '../lib/openLibrary'
-import { READING_LABELS } from '../lib/reading'
-import { COVER_COLORS, COVER_PATTERNS, READING_STATUSES, type Book, type BookInput, type CoverColor, type CoverPattern, type ReadingStatus } from '../lib/types'
-import { useLibrary } from '../state/LibraryContext'
+import { Link, useNavigate } from 'react-router-dom'
+import { blank, mergeLookup, parseDraft, toDraft, withDetails, type Draft } from '../../lib/bookDraft'
+import { findDuplicate, pick } from '../../lib/books'
+import { today } from '../../lib/dates'
+import { lookupIsbn, normalizeIsbn, type LookupResult } from '../../lib/openLibrary'
+import { READING_LABELS } from '../../lib/reading'
+import { COVER_COLORS, COVER_PATTERNS, READING_STATUSES, type Book, type CoverColor, type CoverPattern, type ReadingStatus } from '../../lib/types'
+import { useLibrary } from '../../state/LibraryContext'
+import BookCover, { PALETTE } from '../BookCover'
+import FormError from '../FormError'
+import Panel from '../Panel'
 
 // The camera scanner (and its barcode reader) loads only when it's opened.
-const BarcodeScanner = lazy(() => import('../components/BarcodeScanner'))
+const BarcodeScanner = lazy(() => import('../BarcodeScanner'))
 
-
-const blank = (): BookInput => ({
-  title: '',
-  author: '',
-  isbn: null,
-  genre: '',
-  year: null,
-  pages: null,
-  coverColor: pick(COVER_COLORS),
-  coverPattern: pick(COVER_PATTERNS),
-  readingStatus: 'to-read',
-  notes: '',
-  acquiredOn: today(),
-})
-
-// Form fields are strings while editing; they become numbers/nulls on save.
-type Draft = Omit<BookInput, 'isbn' | 'year' | 'pages'> & { isbn: string; year: string; pages: string }
-
-const toDraft = (b: BookInput): Draft => ({
-  title: b.title,
-  author: b.author,
-  genre: b.genre,
-  coverColor: b.coverColor,
-  coverPattern: b.coverPattern,
-  readingStatus: b.readingStatus,
-  notes: b.notes,
-  acquiredOn: b.acquiredOn,
-  isbn: b.isbn ?? '',
-  year: b.year?.toString() ?? '',
-  pages: b.pages?.toString() ?? '',
-})
-
-function parseDraft(d: Draft): BookInput | string {
-  if (!d.title.trim()) return 'Every book needs a title.'
-  const isbn = d.isbn.trim() ? normalizeIsbn(d.isbn) : null
-  if (d.isbn.trim() && !isbn) return 'That ISBN doesn’t look right. It should be 10 or 13 digits.'
-  const year = d.year.trim() ? Number(d.year) : null
-  if (year !== null && !(Number.isInteger(year) && year >= 0 && year <= 3000)) return 'Year should be a number like 1998.'
-  const pages = d.pages.trim() ? Number(d.pages) : null
-  if (pages !== null && !(Number.isInteger(pages) && pages > 0 && pages <= 100000)) return 'Pages should be a whole number.'
-  // The form is noValidate, so the date input's max isn't enforced by the browser.
-  if (!d.acquiredOn) return 'When did it join the library?'
-  if (d.acquiredOn > today()) return 'The date it joined the library can’t be in the future.'
-  return { ...d, title: d.title.trim(), author: d.author.trim(), genre: d.genre.trim(), notes: d.notes.trim(), isbn, year, pages }
-}
-
-/**
- * Fills in a new book's blank genre, year or pages from Open Library, reusing the Look up just done for this ISBN
- * if there was one. Saving never waits long or fails because of it.
- */
-async function withDetails(input: BookInput, lookedUp: { isbn: string; found: LookupResult } | null): Promise<BookInput> {
-  if (!hasBlanks(input)) return input
-  if (lookedUp && lookedUp.isbn === input.isbn) return fillBlanks(input, lookedUp.found)
-  try {
-    return fillBlanks(input, await lookupDetails(input, AbortSignal.timeout(5000)))
-  } catch {
-    return input
-  }
-}
-
-function BookFormInner({ existing }: { existing?: Book }) {
+/** The add/edit form: details, an ISBN lookup (typed or scanned), the cover, and a live preview. */
+export default function BookForm({ existing }: { existing?: Book }) {
   const { books, addBook, updateBook } = useLibrary()
   const navigate = useNavigate()
   const [draft, setDraft] = useState<Draft>(() => toDraft(existing ?? blank()))
@@ -124,21 +66,7 @@ function BookFormInner({ existing }: { existing?: Book }) {
       if (run !== lookupRun.current) return
       if (!found) return setLookup({ state: 'done', message: 'No match on Open Library. Fill it in by hand.' })
       lookedUp.current = { isbn, found }
-      setDraft((d) => {
-        // Replace the title and author unless they were changed while the lookup ran; fill the other details
-        // only where they're blank, so nothing typed is changed.
-        const replace = (key: 'title' | 'author', value: string) => (value && d[key] === started[key] ? value : d[key])
-        const fillBlank = (key: 'genre' | 'year' | 'pages', value: string | undefined) => (d[key].trim() ? d[key] : (value ?? ''))
-        return {
-          ...d,
-          isbn,
-          title: replace('title', found.title),
-          author: replace('author', found.author),
-          genre: fillBlank('genre', found.genre),
-          year: fillBlank('year', found.year?.toString()),
-          pages: fillBlank('pages', found.pages?.toString()),
-        }
-      })
+      setDraft((current) => mergeLookup(current, started, isbn, found))
       // Warn right away (most often after a scan) instead of only when saving.
       const twin = findDuplicate(books, { title: found.title, author: found.author, isbn }, existing?.id)
       setLookup({
@@ -331,11 +259,7 @@ function BookFormInner({ existing }: { existing?: Book }) {
               </button>
             </Panel>
 
-            {error && (
-              <p className="form-error" role="alert">
-                {error}
-              </p>
-            )}
+            <FormError message={error} />
             {duplicate && (
               <p className="form-error" role="alert">
                 “{duplicate.title}” is already in the library. <Link to={`/book/${duplicate.id}`}>See it on the shelf →</Link>
@@ -364,16 +288,4 @@ function BookFormInner({ existing }: { existing?: Book }) {
       </div>
     </div>
   )
-}
-
-export function AddBook() {
-  return <BookFormInner />
-}
-
-export function EditBook() {
-  const { id } = useParams()
-  const { books } = useLibrary()
-  const book = books.find((b) => b.id === id)
-  if (!book) return <NotInCatalog />
-  return <BookFormInner key={book.id} existing={book} />
 }

@@ -13,8 +13,8 @@ import SignIn from './pages/SignIn'
 import { LibraryProvider, useLibrary } from './state/LibraryContext'
 
 // Owner-only pages load on first use, so visitors don't download them.
-const AddBook = lazy(() => import('./pages/BookForm').then((m) => ({ default: m.AddBook })))
-const EditBook = lazy(() => import('./pages/BookForm').then((m) => ({ default: m.EditBook })))
+const AddBook = lazy(() => import('./pages/AddBook'))
+const EditBook = lazy(() => import('./pages/EditBook'))
 const Loans = lazy(() => import('./pages/Loans'))
 const Borrowing = lazy(() => import('./pages/Borrowing'))
 const Backup = lazy(() => import('./pages/Backup'))
