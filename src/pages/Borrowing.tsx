@@ -218,64 +218,64 @@ export default function BorrowingPage() {
         </p>
       </section>
 
-          <div className="borrowing-layout">
-            <Panel title="borrow_a_book.exe" tone="lilac">
-              <BorrowForm lenders={[...lenders.values()]} />
-            </Panel>
-            {sources.length === 0 ? (
-              <div className="empty">
-                <BookCover title="?" color="sky" pattern="dots" size={90} />
-                <p>No borrowed books. Add one when a friend or the library lends you something.</p>
-              </div>
-            ) : (
-              <ul className="borrower-grid">
-                {sources.map((source, i) => (
-                  <li key={source.name}>
-                    <Panel title={`${source.name.toLowerCase().replace(/\s+/g, '_')}.card`} tone={source.overdue ? 'pink' : tones[i % tones.length]}>
-                      <h2 className="borrower-name">From {source.name}</h2>
-                      <ul className="borrower-books">
-                        {source.items.map((b) => (
-                          <BorrowedBook key={b.id} borrowing={b} />
-                        ))}
-                      </ul>
-                    </Panel>
-                  </li>
-                ))}
-              </ul>
-            )}
+      <div className="borrowing-layout">
+        <Panel title="borrow_a_book.exe" tone="lilac">
+          <BorrowForm lenders={[...lenders.values()]} />
+        </Panel>
+        {sources.length === 0 ? (
+          <div className="empty">
+            <BookCover title="?" color="sky" pattern="dots" size={90} />
+            <p>No borrowed books. Add one when a friend or the library lends you something.</p>
           </div>
-
-          <Panel title="given_back.txt" tone="cream" className="history">
-            <h2 className="history-title">Given back</h2>
-            {history.length === 0 ? (
-              <p>Nothing given back yet.</p>
-            ) : (
-              <div className="table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope="col">Book</th>
-                      <th scope="col">From</th>
-                      <th scope="col">Borrowed</th>
-                      <th scope="col">Back</th>
-                      <th scope="col">Kept for</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {history.map((b) => (
-                      <tr key={b.id}>
-                        <td>{b.title}</td>
-                        <td>{b.lender}</td>
-                        <td>{formatDate(b.borrowedOn)}</td>
-                        <td>{formatDate(b.returnedOn as string)}</td>
-                        <td>{plural(daysBetween(b.borrowedOn, b.returnedOn as string), 'day')}</td>
-                      </tr>
+        ) : (
+          <ul className="borrower-grid">
+            {sources.map((source, i) => (
+              <li key={source.name}>
+                <Panel title={`${source.name.toLowerCase().replace(/\s+/g, '_')}.card`} tone={source.overdue ? 'pink' : tones[i % tones.length]}>
+                  <h2 className="borrower-name">From {source.name}</h2>
+                  <ul className="borrower-books">
+                    {source.items.map((b) => (
+                      <BorrowedBook key={b.id} borrowing={b} />
                     ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </Panel>
+                  </ul>
+                </Panel>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <Panel title="given_back.txt" tone="cream" className="history">
+        <h2 className="history-title">Given back</h2>
+        {history.length === 0 ? (
+          <p>Nothing given back yet.</p>
+        ) : (
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Book</th>
+                  <th scope="col">From</th>
+                  <th scope="col">Borrowed</th>
+                  <th scope="col">Back</th>
+                  <th scope="col">Kept for</th>
+                </tr>
+              </thead>
+              <tbody>
+                {history.map((b) => (
+                  <tr key={b.id}>
+                    <td>{b.title}</td>
+                    <td>{b.lender}</td>
+                    <td>{formatDate(b.borrowedOn)}</td>
+                    <td>{formatDate(b.returnedOn as string)}</td>
+                    <td>{plural(daysBetween(b.borrowedOn, b.returnedOn as string), 'day')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
     </>
   )
 }
