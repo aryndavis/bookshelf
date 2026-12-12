@@ -237,33 +237,6 @@ describe('Supabase store: beyond the shared contract', () => {
     expect((await supabaseStore(db.client).loadPublic!()).borrowings).toEqual([])
   })
 
-  it('loads books without reading statuses before the update SQL adds the column', async () => {
-    const db = libraryDatabase()
-    db.tables.set('books', [{ id: 'b1', title: 'Matilda', author: '', isbn: null, genre: '', year: null, pages: null, cover_color: 'pink', cover_pattern: 'plain', notes: '', acquired_on: '2026-01-01', created_at: '2026-01-01T00:00:00Z' }])
-    db.failNext('books', 'select', { message: 'column books.reading_status does not exist', code: '42703' })
-    const { books } = await supabaseStore(db.client).load()
-    expect(books).toEqual([expect.objectContaining({ title: 'Matilda', readingStatus: null })])
-  })
-
-  it('explains what to run when saving needs the reading status column', async () => {
-    const db = libraryDatabase()
-    db.failNext('books', 'insert', { message: "Could not find the 'reading_status' column of 'books' in the schema cache", code: 'PGRST204' })
-    await expect(supabaseStore(db.client).addBook(bookInput())).rejects.toThrow('supabase/update-2026-10.sql')
-  })
-
-  it.each([
-    ['PGRST205', 'Could not find the table \'public.borrowings\' in the schema cache'],
-    ['42P01', 'relation "public.borrowings" does not exist'],
-  ])('still loads the library before the update SQL is run (%s), with borrowings marked not set up', async (code, message) => {
-    const db = libraryDatabase()
-    const store = supabaseStore(db.client)
-    await store.addBook(bookInput())
-    db.failNext('borrowings', 'select', { message, code })
-    const data = await store.load()
-    expect(data.books).toHaveLength(1)
-    expect(data.borrowings).toBeNull()
-  })
-
   it('other borrowing errors still fail the load', async () => {
     const db = libraryDatabase()
     db.failNext('borrowings', 'select', { message: 'JWT expired', code: 'PGRST301' })

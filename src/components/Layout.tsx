@@ -7,7 +7,7 @@ import { isOverdue } from '../lib/loans'
 export default function Layout() {
   const { mode, books, activeLoans, borrowings, canEdit } = useLibrary()
   const overdue = [...activeLoans.values()].filter(isOverdue).length
-  const borrowed = (borrowings ?? []).filter((b) => !b.returnedOn)
+  const borrowed = borrowings.filter((b) => !b.returnedOn)
   const borrowedOverdue = borrowed.filter(isOverdue).length
 
   return (

@@ -21,8 +21,7 @@ type BookRow = {
   pages: number | null
   cover_color: Book['coverColor']
   cover_pattern: Book['coverPattern']
-  /** Missing until supabase/update-2026-10.sql is run. */
-  reading_status?: Book['readingStatus']
+  reading_status: Book['readingStatus']
   notes: string
   acquired_on: string
   created_at: string
@@ -55,8 +54,6 @@ type BorrowingRow = {
 }
 
 const bookColumns = 'id,title,author,isbn,genre,year,pages,cover_color,cover_pattern,reading_status,notes,acquired_on,created_at'
-// Before supabase/update-2026-10.sql adds reading_status, so the library still loads.
-const bookColumnsBeforeUpdate = bookColumns.replace(',reading_status', '')
 const loanColumns = 'id,book_id,borrower,contact,loaned_on,due_on,returned_on,notes,created_at'
 const borrowingColumns = 'id,title,author,lender,borrowed_on,due_on,returned_on,cover_color,cover_pattern,notes,created_at'
 
@@ -70,7 +67,7 @@ const fromBookRow = (r: BookRow): Book => ({
   pages: r.pages,
   coverColor: r.cover_color,
   coverPattern: r.cover_pattern,
-  readingStatus: r.reading_status ?? null,
+  readingStatus: r.reading_status,
   notes: r.notes,
   acquiredOn: r.acquired_on,
   createdAt: r.created_at,
@@ -127,17 +124,9 @@ const toBorrowingRow = (b: BorrowingInput) => ({
   notes: b.notes,
 })
 
-// What Supabase answers when a table doesn't exist (PostgREST's code, then Postgres's own).
-const MISSING_TABLE = new Set(['PGRST205', '42P01'])
-// ...and when a column doesn't exist: writing one, then reading one.
-const MISSING_COLUMN = new Set(['PGRST204', '42703'])
-
 const friendly = (error: { message: string; code?: string }) => {
   // Unique rules: one open loan per book (schema.sql) and one copy of each book (update-2026-12.sql).
   if (error.code === '23505') return new Error(error.message.includes('books_one_') ? DUPLICATE_BOOK : 'That book is already checked out.')
-  if (MISSING_COLUMN.has(error.code ?? '') && error.message.includes('reading_status')) {
-    return new Error('The database needs an update first: run supabase/update-2026-10.sql in the Supabase SQL Editor.')
-  }
   return new Error(error.message)
 }
 
@@ -160,28 +149,9 @@ async function selectAll<Row>(client: SupabaseClient, table: string, columns: st
   }
 }
 
-/**
- * Every book, without reading statuses if supabase/update-2026-10.sql hasn't been run yet, so the library
- * (and the public view) still loads. Saving then explains what to run (see friendly).
- */
-async function loadBooks(client: SupabaseClient) {
-  try {
-    return await selectAll<BookRow>(client, 'books', bookColumns, 'created_at')
-  } catch (e) {
-    if (!MISSING_COLUMN.has((e as { code?: string }).code ?? '')) throw e
-    return selectAll<BookRow>(client, 'books', bookColumnsBeforeUpdate, 'created_at')
-  }
-}
-
-/** Borrowings, or null if supabase/update-2026-10.sql hasn't been run yet (the rest of the library still loads). */
-async function loadBorrowings(client: SupabaseClient) {
-  try {
-    return (await selectAll<BorrowingRow>(client, 'borrowings', borrowingColumns, 'borrowed_on')).map(fromBorrowingRow)
-  } catch (e) {
-    if (MISSING_TABLE.has((e as { code?: string }).code ?? '')) return null
-    throw e
-  }
-}
+const loadBooks = (client: SupabaseClient) => selectAll<BookRow>(client, 'books', bookColumns, 'created_at')
+const loadBorrowings = async (client: SupabaseClient) =>
+  (await selectAll<BorrowingRow>(client, 'borrowings', borrowingColumns, 'borrowed_on')).map(fromBorrowingRow)
 
 export function supabaseStore(client: SupabaseClient): LibraryStore {
   return {

@@ -20,8 +20,8 @@ interface LibraryValue {
   loans: Loan[]
   /** The open loan for each checked-out book, keyed by book id. */
   activeLoans: Map<string, Loan>
-  /** Books you're borrowing from others (owner only). Null until supabase/update-2026-10.sql is run. */
-  borrowings: Borrowing[] | null
+  /** Books you're borrowing from others (owner only). */
+  borrowings: Borrowing[]
   reload: () => void
   signIn: (email: string, password: string) => Promise<void>
   signOut: () => Promise<void>
@@ -46,7 +46,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null)
   const [books, setBooks] = useState<Book[]>([])
   const [loans, setLoans] = useState<Loan[]>([])
-  const [borrowings, setBorrowings] = useState<Borrowing[] | null>([])
+  const [borrowings, setBorrowings] = useState<Borrowing[]>([])
 
   // Bumped on every load and on sign-out, so a slow response can't land after the user has changed.
   const loadRun = useRef(0)

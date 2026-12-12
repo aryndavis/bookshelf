@@ -57,7 +57,7 @@ Every pull request runs lint, type-check, tests and a build in GitHub Actions (`
   - Borrowed books: add, give back (only once) and remove.
   - The Supabase store runs against an in-memory fake client (`src/test/fakeSupabase.ts`) that mirrors the database constraints (one open loan per book, deletes cascading to loans) and Supabase's row limit. It's also tested on paging past that limit, the public view (no borrower details), and passing database errors on.
 - **Demo store failures:** corrupt, full or blocked browser storage, and two tabs saving at once.
-- **Older databases and saved demo libraries** still load before the October 2026 update: books without a reading status, and borrowing marked not set up.
+- **Older saved demo libraries** still load: ones saved before borrowing existed start with an empty borrowing list.
 - **Covers:** fitting titles and author names (subtitles dropped, three lines, a gentle squeeze, then “…”), and which icon each genre gets, including aliases like Sci-Fi and Kids.
 - **Open Library lookup**, including dropped connections, genres picked from real subject lists, title searches that refuse a different book, and filling in only what's blank; ISBNs, dates, overdue loans, and the CSV export (including spreadsheet formula defusing).
 
@@ -75,7 +75,7 @@ Without Supabase settings the app runs in **demo mode**: sample books, saved onl
    - Only you, signed in, can add, edit, lend or delete.
    - It sets your account (the project's only user) as the owner.
    - Until this is run, the app asks visitors to sign in before showing anything, as before.
-6. **SQL Editor → New query:** paste in [`supabase/update-2026-10.sql`](supabase/update-2026-10.sql) and run it. It adds reading status to books (visible to visitors) and the private `borrowings` table. If you set things up before October 2026, run just this step. Until it's run, the app still works, but borrowing asks you to run it, and saving a book needs it.
+6. **SQL Editor → New query:** paste in [`supabase/update-2026-10.sql`](supabase/update-2026-10.sql) and run it. It adds reading status to books (visible to visitors) and the private `borrowings` table. If you set things up before October 2026, run just this step. The app needs it to load.
 7. **SQL Editor → New query:** paste in [`supabase/update-2026-12.sql`](supabase/update-2026-12.sql) and run it. It stops the same book from being added twice (the same ISBN, or the same title and author). The app already checks before saving; this makes the database refuse duplicates too. If the library already has a book twice, it lists them and stops, so you can delete the extra copies first.
 8. Copy `.env.example` to `.env.local` and fill in the **Project URL** and the **publishable key**. `.env.local` is gitignored.
 9. **GitHub → Settings → Secrets and variables → Actions:** add the same two values as `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Free Supabase projects pause after a week without activity, so [a scheduled workflow](.github/workflows/supabase-keepalive.yml) reads one row of public data twice a week to keep the project awake.
