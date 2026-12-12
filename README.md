@@ -60,8 +60,18 @@ Every pull request runs lint, type-check, tests and a build in GitHub Actions (`
 - **Older saved demo libraries** still load: ones saved before borrowing existed start with an empty borrowing list.
 - **Covers:** fitting titles and author names (subtitles dropped, three lines, a gentle squeeze, then “…”), and which icon each genre gets, including aliases like Sci-Fi and Kids.
 - **Open Library lookup**, including dropped connections, genres picked from real subject lists, title searches that refuse a different book, and filling in only what's blank; ISBNs, dates, overdue loans, and the CSV export (including spreadsheet formula defusing).
+- **Form drafts** (`src/lib/bookDraft.test.ts`): checking and cleaning up what's typed into the add/edit form, and merging an Open Library match without overwriting anything typed while it ran.
+- **Library state** (`src/state/libraryData.test.ts`): loading and clearing, adds, edits and deletes (a deleted book takes its loans), and which books are checked out.
 
 Without Supabase settings the app runs in **demo mode**: sample books, saved only in that browser.
+
+## How the code is laid out
+
+- `src/pages/`: one file per screen. A page puts components together and holds only that screen's own state.
+- `src/components/`: one component per file, grouped by where they're used: `book/` (the book page and the add/edit form), `borrowing/` and `backup/`, plus shared pieces like `BookCover`, `Panel` and `FormError`.
+- `src/hooks/`: `useAction` gives every save button its busy flag and error message.
+- `src/state/`: `LibraryContext` is the one place pages get the library from and change it. Sign-in tracking (`useAuthSession`) and how each change updates the library (`libraryData`, a reducer) are separate files.
+- `src/lib/`: plain functions and the two stores (Supabase and demo), with no React.
 
 ## Supabase setup (one time)
 

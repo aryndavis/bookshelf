@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import BookCover from '../components/BookCover'
+import FormError from '../components/FormError'
 import Panel from '../components/Panel'
 import { config } from '../config'
+import { useAction } from '../hooks/useAction'
 import { useLibrary } from '../state/LibraryContext'
 
 /** The sign-in card. `embedded` puts it inside the site layout (for owner-only pages) instead of a full screen. */
@@ -11,19 +13,11 @@ export default function Login({ embedded = false, reason }: { embedded?: boolean
   const { signIn } = useLibrary()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const { busy, error, run } = useAction()
 
-  const submit = async (event: FormEvent) => {
+  const submit = (event: FormEvent) => {
     event.preventDefault()
-    setBusy(true)
-    setError(null)
-    try {
-      await signIn(email.trim(), password)
-    } catch (e) {
-      setError((e as Error).message)
-      setBusy(false)
-    }
+    run(() => signIn(email.trim(), password))
   }
 
   return (
@@ -45,11 +39,7 @@ export default function Login({ embedded = false, reason }: { embedded?: boolean
             <span>Password</span>
             <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </label>
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+          <FormError message={error} />
           <button className="pixel-button" type="submit" disabled={busy}>
             {busy ? 'Checking…' : 'Open the library'}
           </button>
