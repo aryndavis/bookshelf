@@ -75,6 +75,36 @@ describe('lookupBook by title', () => {
     expect(await lookupBook({ title: 'Война и мир', author: 'Лев Толстой' })).not.toBeNull()
   })
 
+  it('asks for one match and only the details it uses, without saying which page asked', async () => {
+    const fetch = respond({ docs: [] })
+    await lookupBook({ title: 'Emma', author: '' })
+    const [url, options] = fetch.mock.calls[0] as unknown as [URL, RequestInit]
+    expect(url.href).toBe('https://openlibrary.org/search.json?title=Emma&fields=title%2Cauthor_name%2Cfirst_publish_year%2Cnumber_of_pages_median%2Csubject&limit=1')
+    expect(options).toMatchObject({ headers: { Accept: 'application/json' }, referrerPolicy: 'no-referrer' })
+  })
+
+  it('skips a match with no title and authors that aren’t text, and keeps within the database’s lengths', async () => {
+    respond({ docs: [{ author_name: ['Someone'] }] })
+    expect(await lookupIsbn('9780142410370')).toBeNull()
+    respond({ docs: [{ title: 't'.repeat(301), author_name: [7, 'a'.repeat(301)] }] })
+    expect(await lookupIsbn('9780142410370')).toMatchObject({ title: 't'.repeat(300), author: 'a'.repeat(300) })
+  })
+
+  it('keeps the smallest and largest year and page count the database allows', async () => {
+    respond({ docs: [{ title: 'Odd', first_publish_year: 0, number_of_pages_median: 1 }] })
+    expect(await lookupIsbn('9780142410370')).toMatchObject({ year: 0, pages: 1 })
+    respond({ docs: [{ title: 'Odd', first_publish_year: 3000, number_of_pages_median: 100000 }] })
+    expect(await lookupIsbn('9780142410370')).toMatchObject({ year: 3000, pages: 100000 })
+    respond({ docs: [{ title: 'Odd', first_publish_year: 1990.5, number_of_pages_median: 100001 }] })
+    expect(await lookupIsbn('9780142410370')).toMatchObject({ year: null, pages: null })
+  })
+
+  it('uses an ISBN match with the same title, without a second search', async () => {
+    const fetch = respond({ docs: [{ title: 'Kindred', number_of_pages_median: 287 }] })
+    expect(await lookupDetails({ isbn: '9780807083697', title: 'Kindred', author: '' })).toMatchObject({ pages: 287 })
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
   it('drops a year or page count no typed value could have', async () => {
     respond({ docs: [{ title: 'Odd', first_publish_year: 30000, number_of_pages_median: 0 }] })
     expect(await lookupBook({ title: 'Odd', author: '' })).toMatchObject({ year: null, pages: null })
@@ -113,6 +143,8 @@ describe('fillBlanks', () => {
   it('knows when there is anything left to fill in', () => {
     expect(hasBlanks({ genre: 'Classic', year: 1990, pages: 200 })).toBe(false)
     expect(hasBlanks({ genre: 'Classic', year: 1990, pages: null })).toBe(true)
+    expect(hasBlanks({ genre: 'Classic', year: null, pages: 200 })).toBe(true)
+    expect(hasBlanks({ genre: '', year: 1990, pages: 200 })).toBe(true)
   })
 })
 
@@ -123,6 +155,7 @@ describe('sameTitle', () => {
     ['Survivor', 'Survivor Song', false],
     ['Sapiens: A Graphic History', 'Sapiens: A Brief History of Humankind', false],
     ['Sapiens: a brief history of humankind', 'Sapiens: A Brief History of Humankind', true],
+    ['The Hobbit: or, There and Back Again', 'The Hobbit', true],
     ['', '', false],
   ])('%s / %s', (a, b, same) => {
     expect(sameTitle(a, b)).toBe(same)

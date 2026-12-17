@@ -4,6 +4,7 @@ import { genreFrom } from './genres'
 describe('genreFrom (subject lists as Open Library returns them)', () => {
   it.each([
     ['an explicit genre tag wins', ['form:novel', 'genre:fantasy', 'English literature', 'Fiction'], 'Fantasy'],
+    ['a genre tag beats an earlier subject', ['Cooking', 'genre:horror'], 'Horror'],
     ['the first specific subject, not plain "Fiction"', ['Fiction, general', 'Fiction, science fiction, general', 'Science fiction'], 'Science Fiction'],
     ['subjects are in order of relevance', ['Botany', 'Ecology', 'Philosophy', 'Biography'], 'Nature'],
     ['children’s books', ['juvenile fiction', 'Schools', 'Fiction', 'Humorous stories'], 'Children’s'],

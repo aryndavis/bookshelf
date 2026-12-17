@@ -37,6 +37,8 @@ describe('isbnFromBarcode', () => {
     expect(isbnFromBarcode('5012345678900')).toBeNull() // a grocery EAN-13
     expect(isbnFromBarcode('51299')).toBeNull() // a price add-on
     expect(isbnFromBarcode('978014143951')).toBeNull() // too short
+    expect(isbnFromBarcode('97801414395180')).toBeNull() // too long
+    expect(isbnFromBarcode('19780141439518')).toBeNull()
     expect(isbnFromBarcode('')).toBeNull()
   })
 })

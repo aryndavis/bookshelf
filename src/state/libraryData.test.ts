@@ -16,7 +16,7 @@ describe('libraryReducer', () => {
   it('replaces everything on load and empties on clear', () => {
     const loaded = libraryReducer(emptyLibrary(), { type: 'loaded', data: library() })
     expect(loaded.books).toHaveLength(2)
-    expect(libraryReducer(loaded, { type: 'cleared' })).toEqual(emptyLibrary())
+    expect(libraryReducer(loaded, { type: 'cleared' })).toEqual({ books: [], loans: [], borrowings: [] })
   })
 
   it('adds new books, loans and borrowings first', () => {
@@ -41,7 +41,8 @@ describe('libraryReducer', () => {
     expect(state.books.map((b) => b.title)).toEqual(['b1', 'Matilda'])
     expect(state.loans[0].returnedOn).toBe('2026-12-05')
     expect(state.borrowings[0].returnedOn).toBe('2026-12-05')
-    expect(libraryReducer(state, { type: 'borrowing-deleted', id: 'x1' }).borrowings).toEqual([])
+    state = libraryReducer(state, { type: 'borrowing-added', borrowing: borrowing('x2') })
+    expect(libraryReducer(state, { type: 'borrowing-deleted', id: 'x1' }).borrowings).toEqual([borrowing('x2')])
   })
 })
 

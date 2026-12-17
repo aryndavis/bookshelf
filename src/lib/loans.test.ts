@@ -55,6 +55,7 @@ describe('groupByName', () => {
       [
         loan({ id: 'a', borrower: 'Sam', loanedOn: '2026-10-10', dueOn: null }),
         loan({ id: 'b', borrower: 'sam ', loanedOn: '2026-10-05', dueOn: null }),
+        loan({ id: 'd', borrower: ' Ana', dueOn: null }),
         loan({ id: 'c', borrower: 'Priya', loanedOn: '2026-10-01', dueOn: '2026-10-15' }),
       ],
       (l) => l.borrower,
@@ -62,6 +63,7 @@ describe('groupByName', () => {
     )
     expect(groups.map((g) => [g.name, g.items.map((l) => l.id), g.overdue])).toEqual([
       ['Priya', ['c'], 1],
+      ['Ana', ['d'], 0],
       ['Sam', ['b', 'a'], 0],
     ])
   })
