@@ -21,7 +21,7 @@ const Backup = lazy(() => import('./pages/Backup'))
 
 /** Shows the login, loading, or error screen until the library is ready. */
 function Gate() {
-  const { status, error, reload, signOut, mode } = useLibrary()
+  const { status, error, reload, signOut, mode, canEdit } = useLibrary()
   if (status === 'signed-out') return <Login />
   if (status === 'loading') {
     return (
@@ -40,7 +40,7 @@ function Gate() {
             <button type="button" className="pixel-button" onClick={reload}>
               Try again
             </button>
-            {mode === 'cloud' && (
+            {mode === 'cloud' && canEdit && (
               <button type="button" className="pixel-button secondary" onClick={() => signOut()}>
                 Sign out
               </button>

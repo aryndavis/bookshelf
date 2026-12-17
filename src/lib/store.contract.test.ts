@@ -7,7 +7,7 @@ import { fakeSupabase } from '../test/fakeSupabase'
 import { MemoryStorage } from '../test/memoryStorage'
 import { DUPLICATE_BOOK, isbn13, matchKey } from './books'
 import { STORAGE_KEY, demoStore } from './demoStore'
-import { supabaseStore } from './supabase'
+import { publicViewMissing, supabaseStore } from './supabase'
 import type { BookInput, BorrowingInput, LibraryStore } from './types'
 
 const bookInput = (patch: Partial<BookInput> = {}): BookInput => ({
@@ -252,6 +252,35 @@ describe('Supabase store: beyond the shared contract', () => {
     await expect(store.addBook(bookInput())).rejects.toThrow('permission denied')
     db.failNext('checked_out_books', 'select', { message: 'function not found' })
     await expect(store.loadPublic!()).rejects.toThrow('function not found')
+  })
+})
+
+describe('publicViewMissing (a visitor is asked to sign in only when there is no public library to show)', () => {
+  const visitorLoadError = async (table: string, error: { message: string; code?: string }) => {
+    const db = libraryDatabase()
+    db.failNext(table, 'select', error)
+    return supabaseStore(db.client).loadPublic!().then(
+      () => null,
+      (e: Error) => e,
+    )
+  }
+
+  it.each([
+    ['visitors can’t read the books', 'books', '42501'],
+    ['there’s no list of checked-out books', 'checked_out_books', 'PGRST202'],
+  ])('yes when %s', async (_case, table, code) => {
+    expect(publicViewMissing(await visitorLoadError(table, { message: 'nope', code }))).toBe(true)
+  })
+
+  it.each(['books', 'checked_out_books'])('no when the connection drops while reading %s, with a plain message', async (table) => {
+    const error = await visitorLoadError(table, { message: 'TypeError: Failed to fetch', code: '' })
+    expect(error?.message).toBe('Couldn’t reach the server. Check your connection and try again.')
+    expect(publicViewMissing(error)).toBe(false)
+  })
+
+  it('no for any other error', () => {
+    expect(publicViewMissing(new Error('JWT expired'))).toBe(false)
+    expect(publicViewMissing(undefined)).toBe(false)
   })
 })
 

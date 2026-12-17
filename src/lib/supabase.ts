@@ -124,11 +124,23 @@ const toBorrowingRow = (b: BorrowingInput) => ({
   notes: b.notes,
 })
 
-const friendly = (error: { message: string; code?: string }) => {
+const messageFor = (error: { message: string; code?: string }) => {
   // Unique rules: one open loan per book (schema.sql) and one copy of each book (update-2026-12.sql).
-  if (error.code === '23505') return new Error(error.message.includes('books_one_') ? DUPLICATE_BOOK : 'That book is already checked out.')
-  return new Error(error.message)
+  if (error.code === '23505') return error.message.includes('books_one_') ? DUPLICATE_BOOK : 'That book is already checked out.'
+  // supabase-js reports a request that never reached the server with an empty code and the browser's own wording.
+  if (error.code === '') return 'Couldn’t reach the server. Check your connection and try again.'
+  return error.message
 }
+
+/** A Supabase error in plain words, keeping its code (from Postgres or PostgREST). */
+const friendly = (error: { message: string; code?: string }) => Object.assign(new Error(messageFor(error)), { code: error.code })
+
+// What a visitor's load fails with until supabase/public-view.sql has been run: no permission to read the books, or
+// no checked_out_books function.
+const NO_PUBLIC_VIEW = ['42501', 'PGRST202']
+
+/** Whether loading failed because the public view isn't set up, rather than a dropped connection or an outage. */
+export const publicViewMissing = (error: unknown) => NO_PUBLIC_VIEW.includes((error as { code?: string } | null)?.code ?? '')
 
 // Supabase returns at most 1000 rows per request by default, so read whole tables page by page.
 const PAGE_SIZE = 1000
@@ -142,7 +154,7 @@ async function selectAll<Row>(client: SupabaseClient, table: string, columns: st
       .order(newestFirst, { ascending: false })
       .order('id') // tie-breaker so pages don't overlap or skip rows
       .range(rows.length, rows.length + PAGE_SIZE - 1)
-    if (error) throw Object.assign(friendly(error), { code: error.code })
+    if (error) throw friendly(error)
     rows.push(...(data as unknown as Row[]))
     // Stop on the total, not on a short page: the project's "Max rows" setting can make every page shorter than PAGE_SIZE.
     if (data.length === 0 || rows.length >= (count ?? 0)) return rows

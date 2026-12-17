@@ -90,6 +90,8 @@ export function sameTitle(a: string, b: string) {
   return restA.length === 0 || restB.length === 0 || simplify(restA.join(':')) === simplify(restB.join(':'))
 }
 
+const NO_ANSWER = 'Open Library didn’t answer. Try again in a moment.'
+
 /**
  * Look up a book on Open Library (openlibrary.org) by ISBN, or else by title (and author, if known).
  * A title search only counts if the title really matches, so a near miss doesn't fill in the wrong book.
@@ -105,7 +107,7 @@ export async function lookupBook(query: { isbn: string } | { title: string; auth
   url.searchParams.set('fields', 'title,author_name,first_publish_year,number_of_pages_median,subject')
   url.searchParams.set('limit', '1')
   const response = await fetch(url, { headers: { Accept: 'application/json' }, referrerPolicy: 'no-referrer', signal })
-  if (!response.ok) throw new Error('Open Library didn’t answer. Try again in a moment.')
+  if (!response.ok) throw new Error(NO_ANSWER)
   const json = (await response.json()) as {
     docs?: { title?: unknown; author_name?: unknown; first_publish_year?: unknown; number_of_pages_median?: unknown; subject?: unknown }[]
   }
@@ -125,8 +127,17 @@ export async function lookupBook(query: { isbn: string } | { title: string; auth
 const wholeNumberIn = (value: unknown, min: number, max: number) =>
   typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max ? value : null
 
+/** How long Look up waits. Open Library can stall, and the button stays disabled until there's an answer. */
+const LOOKUP_TIMEOUT_MS = 10_000
+
 /** Look up a book on Open Library by ISBN. Returns null if nothing is found. */
-export const lookupIsbn = (isbn: string) => lookupBook({ isbn })
+export async function lookupIsbn(isbn: string): Promise<LookupResult | null> {
+  try {
+    return await lookupBook({ isbn }, AbortSignal.timeout(LOOKUP_TIMEOUT_MS))
+  } catch (e) {
+    throw (e as Error).name === 'TimeoutError' ? new Error(NO_ANSWER) : e
+  }
+}
 
 /** Fills in a book's blank genre, year and pages from a lookup, keeping anything already there. */
 export function fillBlanks<T extends { genre: string; year: number | null; pages: number | null }>(book: T, found: LookupResult | null): T {
