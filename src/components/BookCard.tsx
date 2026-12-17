@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { isOverdue } from '../lib/loans'
+import { isOverdue, shelfStatus } from '../lib/loans'
 import { READING_LABELS } from '../lib/reading'
 import type { Book, Loan } from '../lib/types'
 import BookCover from './BookCover'
@@ -17,9 +17,7 @@ export default function BookCard({ book, loan }: { book: Book; loan?: Loan }) {
         <span className="book-card-title">{book.title}</span>
         {book.author && <span className="book-card-author">{book.author}</span>}
         {book.readingStatus && <span className={`reading-tag is-${book.readingStatus}`}>{READING_LABELS[book.readingStatus]}</span>}
-        <span className={`book-card-status${loan ? (overdue ? ' is-overdue' : ' is-out') : ''}`}>
-          {loan ? `${overdue ? 'Overdue' : 'Out'} with ${loan.borrower}` : 'On the shelf'}
-        </span>
+        <span className={`book-card-status${loan ? (overdue ? ' is-overdue' : ' is-out') : ''}`}>{shelfStatus(loan)}</span>
       </Link>
     </li>
   )

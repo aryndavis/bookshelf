@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import { demoStore, STORAGE_KEY } from '../lib/demoStore'
-import { supabase, supabaseStore } from '../lib/supabase'
+import { publicViewMissing, supabase, supabaseStore } from '../lib/supabase'
 import type { Book, BookInput, Borrowing, BorrowingInput, Loan, LoanInput } from '../lib/types'
 import { activeLoansFor, emptyLibrary, libraryReducer } from './libraryData'
 import { useAuthSession } from './useAuthSession'
@@ -75,7 +75,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         })
         .catch((e: Error) => {
           if (run !== loadRun.current) return
-          if (asVisitor) {
+          if (asVisitor && publicViewMissing(e)) {
             // The public view isn't set up yet, so ask for a login like before.
             dispatch({ type: 'cleared' })
             return setStatus('signed-out')

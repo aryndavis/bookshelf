@@ -5,6 +5,17 @@ import type { Borrowing, Loan } from './types'
 export const isOverdue = (loan: Pick<Loan | Borrowing, 'dueOn' | 'returnedOn'>) => Boolean(loan.dueOn && !loan.returnedOn && loan.dueOn < today())
 
 /**
+ * Where a book is, for its card in the catalog. Visitors' loans carry no borrower (who has a book is private), so
+ * for them it says only that the book is out.
+ */
+export function shelfStatus(loan: Pick<Loan, 'borrower' | 'dueOn' | 'returnedOn'> | undefined): string {
+  if (!loan) return 'On the shelf'
+  const overdue = isOverdue(loan)
+  if (!loan.borrower) return overdue ? 'Overdue' : 'Checked out'
+  return `${overdue ? 'Overdue' : 'Out'} with ${loan.borrower}`
+}
+
+/**
  * Open loans or borrowings grouped by person or place (ignoring capitalization): oldest first within a group,
  * and groups with something overdue first.
  */

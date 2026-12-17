@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { groupByName, isOverdue } from './loans'
+import { groupByName, isOverdue, shelfStatus } from './loans'
 import type { Loan } from './types'
 
 const loan = (patch: Partial<Loan>): Loan => ({
@@ -26,6 +26,22 @@ describe('isOverdue', () => {
     expect(isOverdue(loan({ dueOn: '2026-11-01' }))).toBe(false)
     expect(isOverdue(loan({ dueOn: null }))).toBe(false)
     expect(isOverdue(loan({ returnedOn: '2026-10-18' }))).toBe(false)
+  })
+})
+
+describe('shelfStatus', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it.each([
+    ['on the shelf', undefined, 'On the shelf'],
+    ['out', loan({ dueOn: null }), 'Out with Sam'],
+    ['overdue', loan({}), 'Overdue with Sam'],
+    ['out, for a visitor', loan({ borrower: '', dueOn: '2026-10-20' }), 'Checked out'],
+    ['overdue, for a visitor', loan({ borrower: '' }), 'Overdue'],
+  ])('%s', (_case, current, status) => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 9, 20))
+    expect(shelfStatus(current)).toBe(status)
   })
 })
 
