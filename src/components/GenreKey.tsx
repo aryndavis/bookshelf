@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { DEFAULT_ICON, GENRE_ICONS, iconFor } from '../lib/genreIcons'
 import { COVER_COLORS } from '../lib/types'
+import { plural } from '../lib/words'
 import { useLibrary } from '../state/LibraryContext'
 import BookCover from './BookCover'
 import Panel from './Panel'
@@ -103,7 +104,7 @@ export default function GenreKey() {
                   <span>
                     {genre}
                     {genre === DEFAULT_ICON && <small>and anything else</small>}
-                    {count > 0 && <small>{count === 1 ? '1 book' : `${count} books`}</small>}
+                    {count > 0 && <small>{plural(count, 'book')}</small>}
                   </span>
                 </li>
               )

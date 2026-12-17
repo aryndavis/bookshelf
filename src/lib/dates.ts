@@ -25,5 +25,3 @@ export const formatDate = (iso: string) => parse(iso).toLocaleDateString('en-US'
 /** Library-stamp style: OCT 15 2026 */
 export const stampDate = (iso: string) =>
   parse(iso).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).replace(',', '').toUpperCase()
-
-export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`

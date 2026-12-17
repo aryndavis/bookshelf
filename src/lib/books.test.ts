@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { MemoryStorage } from '../test/memoryStorage'
-import { findDuplicate, isbn13, newArrivals } from './books'
+import { findDuplicate, newArrivals } from './books'
 import { demoStore } from './demoStore'
 import type { Book } from './types'
 
@@ -20,14 +20,6 @@ describe('newArrivals', () => {
   it('stays empty when every book is new, so the shelf doesn’t repeat the catalog', () => {
     expect(newArrivals([book('a', '2026-10-27'), book('b', '2026-10-27')], '2026-09-20')).toEqual([])
     expect(newArrivals([], '2026-09-20')).toEqual([])
-  })
-})
-
-describe('isbn13', () => {
-  it('turns an ISBN-10 into its ISBN-13, check digit included', () => {
-    expect(isbn13('0142410373')).toBe('9780142410370')
-    expect(isbn13('080442957X')).toBe('9780804429573')
-    expect(isbn13('9780142410370')).toBe('9780142410370')
   })
 })
 

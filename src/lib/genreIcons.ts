@@ -1,7 +1,7 @@
 import { simplify } from './openLibrary'
 
 // A little pixel icon for each genre, drawn on the book's cover label. '#' is a pixel in the cover's accent color.
-// The names match the genres filled in from Open Library (src/lib/openLibrary.ts); anything else gets the open book.
+// The names match the genres filled in from Open Library (src/lib/genres.ts); anything else gets the open book.
 
 export const GENRE_ICONS: Record<string, string[]> = {
   'Children’s': ['.......', '.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'],
@@ -39,7 +39,7 @@ export const GENRE_ICONS: Record<string, string[]> = {
 /** For a book with no genre, or one that isn't listed: an open book. */
 export const DEFAULT_ICON = 'Fiction'
 
-// Other ways people write a genre, simplified (see `simple`). A Map, so a genre like "constructor" can't find
+// Other ways people write a genre, simplified (see `simple` below). A Map, so a genre like "constructor" can't find
 // something inherited from Object.
 const ALIASES = new Map<string, string>([
   ['kid', 'Children’s'], ['children', 'Children’s'], ['childrens', 'Children’s'], ['picture book', 'Children’s'],

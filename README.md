@@ -71,7 +71,7 @@ Without Supabase settings the app runs in **demo mode**: sample books, saved onl
 - `src/components/`: one component per file, grouped by where they're used: `book/` (the book page and the add/edit form), `borrowing/` and `backup/`, plus shared pieces like `BookCover`, `Panel` and `FormError`.
 - `src/hooks/`: `useAction` gives every save button its busy flag and error message.
 - `src/state/`: `LibraryContext` is the one place pages get the library from and change it. Sign-in tracking (`useAuthSession`) and how each change updates the library (`libraryData`, a reducer) are separate files.
-- `src/lib/`: plain functions and the two stores (Supabase and demo), with no React.
+- `src/lib/`: plain functions and the two stores (Supabase and demo), with no React. Each file has one job: `isbn` (typed and scanned ISBNs), `genres` (a genre from Open Library's subjects), `openLibrary` (the lookups), `words` (plurals and card names), and so on, with its tests beside it.
 
 ## Supabase setup (one time)
 

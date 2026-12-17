@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useAction } from '../../hooks/useAction'
-import { daysBetween, formatDate, plural, today } from '../../lib/dates'
+import { daysBetween, formatDate, today } from '../../lib/dates'
 import { isOverdue } from '../../lib/loans'
 import type { Loan } from '../../lib/types'
+import { plural } from '../../lib/words'
 import { useLibrary } from '../../state/LibraryContext'
 import FormError from '../FormError'
 

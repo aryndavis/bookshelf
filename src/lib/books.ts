@@ -1,3 +1,4 @@
+import { isbn13 } from './isbn'
 import type { Book, BookInput } from './types'
 
 /** A book's editable fields, for saving it back with a change. */
@@ -18,14 +19,6 @@ export function newArrivals(books: readonly Book[], since: string, max = 8): Boo
 
 /** Shown when a book would be added (or edited into) a second time. */
 export const DUPLICATE_BOOK = 'That book is already in the library.'
-
-/** The 13-digit form of an ISBN, so a book's ISBN-10 and ISBN-13 count as the same book. Mirrors public.isbn13 in SQL. */
-export function isbn13(isbn: string): string {
-  if (isbn.length !== 10) return isbn
-  const digits = `978${isbn.slice(0, 9)}`
-  const sum = [...digits].reduce((total, d, i) => total + Number(d) * (i % 2 ? 3 : 1), 0)
-  return digits + ((10 - (sum % 10)) % 10)
-}
 
 /** A title or author for comparing, with case, spaces and punctuation ignored. Mirrors the SQL unique index. */
 export const matchKey = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')

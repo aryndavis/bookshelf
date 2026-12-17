@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_ICON, GENRE_ICONS, iconFor } from './genreIcons'
+import { GENRE_NAMES } from './genres'
 
 describe('iconFor', () => {
   it.each([
@@ -29,11 +30,8 @@ describe('iconFor', () => {
     expect(iconFor(genre)).toBe(icon)
   })
 
-  it('has an icon for every genre Open Library details can fill in', async () => {
-    const source = await import('./openLibrary?raw').then((m) => m.default as string)
-    const filled = [...source.matchAll(/^ {2}\['([^']+)', \//gm)].map((m) => m[1])
-    expect(filled.length).toBeGreaterThan(20)
-    for (const genre of filled) expect(Object.keys(GENRE_ICONS), genre).toContain(genre)
+  it('has an icon for every genre Open Library details can fill in, and no others', () => {
+    expect(Object.keys(GENRE_ICONS).sort()).toEqual([...GENRE_NAMES].sort())
   })
 
   it('draws every icon on the same 7 × 7 grid', () => {

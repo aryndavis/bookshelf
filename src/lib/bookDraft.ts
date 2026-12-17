@@ -1,7 +1,8 @@
 // A book while it's being typed into the add/edit form, and turning it into a book to save.
 import { pick } from './books'
 import { today } from './dates'
-import { fillBlanks, hasBlanks, lookupDetails, normalizeIsbn, type LookupResult } from './openLibrary'
+import { normalizeIsbn } from './isbn'
+import { fillBlanks, hasBlanks, lookupDetails, type LookupResult } from './openLibrary'
 import { COVER_COLORS, COVER_PATTERNS, type BookInput } from './types'
 
 /** A new book's starting values: a random cover, "to read", added today. */

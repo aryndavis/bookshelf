@@ -1,18 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fillBlanks, genreFrom, hasBlanks, lookupBook, lookupDetails, lookupIsbn, normalizeIsbn, sameTitle } from './openLibrary'
-
-describe('normalizeIsbn', () => {
-  it('accepts ISBN-10 and ISBN-13 with spaces or dashes', () => {
-    expect(normalizeIsbn('978-0-14-241037-0')).toBe('9780142410370')
-    expect(normalizeIsbn(' 0 14 241037 x ')).toBe('014241037X')
-  })
-
-  it('rejects anything else', () => {
-    expect(normalizeIsbn('12345')).toBeNull()
-    expect(normalizeIsbn('97801424103701')).toBeNull()
-    expect(normalizeIsbn('abc0142410370')).toBeNull()
-  })
-})
+import { fillBlanks, hasBlanks, lookupBook, lookupDetails, lookupIsbn, sameTitle } from './openLibrary'
 
 describe('lookupIsbn', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -62,29 +49,6 @@ describe('lookupIsbn: network failures', () => {
   it('treats a response that is not the expected shape as "not found"', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ unexpected: true }) })))
     expect(await lookupIsbn('9780142410370')).toBeNull()
-  })
-})
-
-describe('genreFrom (subject lists as Open Library returns them)', () => {
-  it.each([
-    ['an explicit genre tag wins', ['form:novel', 'genre:fantasy', 'English literature', 'Fiction'], 'Fantasy'],
-    ['the first specific subject, not plain "Fiction"', ['Fiction, general', 'Fiction, science fiction, general', 'Science fiction'], 'Science Fiction'],
-    ['subjects are in order of relevance', ['Botany', 'Ecology', 'Philosophy', 'Biography'], 'Nature'],
-    ['children’s books', ['juvenile fiction', 'Schools', 'Fiction', 'Humorous stories'], 'Children’s'],
-    ['nonfiction about technology', ['Artificial intelligence', 'OpenAI', 'ChatGPT'], 'Technology'],
-    ['plain fiction only when nothing else fits', ['Fiction', 'New York (N.Y.)'], 'Fiction'],
-    ['nothing to go on', [], ''],
-    // Subjects that only look like a genre
-    ['time travel is not Travel', ['Fiction', 'Time travel', 'Science fiction'], 'Science Fiction'],
-    ['political science is Politics', ['Political science', 'Democracy'], 'Politics'],
-    ['social science is not Science', ['Social science', 'Ethnic studies', 'Physics'], 'Science'],
-    ['human nature is not Nature', ['Human nature', 'Fiction'], 'Fiction'],
-    ['Romance languages are not Romance', ['Romance languages', 'Grammar'], ''],
-    ['time management is not Business', ['Time management', 'Self-help techniques'], 'Self-Help'],
-    ['classical antiquity is not Classic', ['Classical antiquity', 'History'], 'History'],
-    ['a curly apostrophe still counts', ['Children’s fiction'], 'Children’s'],
-  ])('%s', (_case, subjects, genre) => {
-    expect(genreFrom(subjects)).toBe(genre)
   })
 })
 

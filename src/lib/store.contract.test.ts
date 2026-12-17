@@ -5,8 +5,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeSupabase } from '../test/fakeSupabase'
 import { MemoryStorage } from '../test/memoryStorage'
-import { DUPLICATE_BOOK, isbn13, matchKey } from './books'
+import { DUPLICATE_BOOK, matchKey } from './books'
 import { STORAGE_KEY, demoStore } from './demoStore'
+import { isbn13 } from './isbn'
 import { publicViewMissing, supabaseStore } from './supabase'
 import type { BookInput, BorrowingInput, LibraryStore } from './types'
 
@@ -190,14 +191,14 @@ describe.each(implementations)('%s', (_name, makeStore) => {
     const borrowing = await store.addBorrowing(borrowingInput())
     expect(await store.giveBack(borrowing.id, '2026-11-01')).toMatchObject({ id: borrowing.id, returnedOn: '2026-11-01' })
     await expect(store.giveBack(borrowing.id, '2026-11-05')).rejects.toThrow('That book was already given back.')
-    expect((await store.load()).borrowings?.[0].returnedOn).toBe('2026-11-01')
+    expect((await store.load()).borrowings[0].returnedOn).toBe('2026-11-01')
   })
 
   it('removes a borrowed book added by mistake, and only that one', async () => {
     const keep = await store.addBorrowing(borrowingInput({ title: 'Kindred', lender: 'Maya' }))
     const mistake = await store.addBorrowing(borrowingInput())
     await store.deleteBorrowing(mistake.id)
-    expect((await store.load()).borrowings?.map((b) => b.id)).toEqual([keep.id])
+    expect((await store.load()).borrowings.map((b) => b.id)).toEqual([keep.id])
   })
 })
 
@@ -289,7 +290,7 @@ describe('demo store: when browser storage misbehaves', () => {
     const { books, loans, borrowings } = await demoStore().load()
     expect(books).toHaveLength(6)
     expect(loans.length).toBeGreaterThan(0)
-    expect(borrowings?.length).toBeGreaterThan(0)
+    expect(borrowings.length).toBeGreaterThan(0)
   })
 
   it('keeps a library saved before borrowing existed, with no borrowings yet', async () => {

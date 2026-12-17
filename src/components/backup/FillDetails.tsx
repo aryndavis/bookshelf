@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { toBookInput } from '../../lib/books'
-import { plural } from '../../lib/dates'
 import { fillBlanks, hasBlanks, lookupDetails } from '../../lib/openLibrary'
+import { plural } from '../../lib/words'
 import { useLibrary } from '../../state/LibraryContext'
 import FormError from '../FormError'
 import Panel from '../Panel'
