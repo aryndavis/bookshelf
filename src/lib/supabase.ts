@@ -128,7 +128,7 @@ const messageFor = (error: { message: string; code?: string }) => {
   // Unique rules: one open loan per book (schema.sql) and one copy of each book (update-2026-12.sql).
   if (error.code === '23505') return error.message.includes('books_one_') ? DUPLICATE_BOOK : 'That book is already checked out.'
   // supabase-js reports a request that never reached the server with an empty code and the browser's own wording.
-  if (error.code === '') return 'Couldn’t reach the server. Check your connection and try again.'
+  if (error.code === '') return 'The server didn’t answer. Check your connection and try again.'
   return error.message
 }
 

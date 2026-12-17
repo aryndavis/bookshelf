@@ -274,7 +274,7 @@ describe('publicViewMissing (a visitor is asked to sign in only when there is no
 
   it.each(['books', 'checked_out_books'])('no when the connection drops while reading %s, with a plain message', async (table) => {
     const error = await visitorLoadError(table, { message: 'TypeError: Failed to fetch', code: '' })
-    expect(error?.message).toBe('Couldn’t reach the server. Check your connection and try again.')
+    expect(error?.message).toBe('The server didn’t answer. Check your connection and try again.')
     expect(publicViewMissing(error)).toBe(false)
   })
 

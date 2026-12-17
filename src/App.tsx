@@ -35,7 +35,7 @@ function Gate() {
     return (
       <main className="loading-page" id="main">
         <Panel title="error.txt" tone="pink" className="narrow">
-          <p>Couldn’t load your library: {error}</p>
+          <p>Couldn’t load the library: {error}</p>
           <div className="button-row">
             <button type="button" className="pixel-button" onClick={reload}>
               Try again
