@@ -2,8 +2,8 @@ import { useState } from 'react'
 import FillDetails from '../components/backup/FillDetails'
 import Panel from '../components/Panel'
 import { downloadCsv, downloadJson } from '../lib/backup'
-import { plural } from '../lib/dates'
 import { resetDemo } from '../lib/demoStore'
+import { plural } from '../lib/words'
 import { useLibrary } from '../state/LibraryContext'
 
 export default function Backup() {
@@ -15,7 +15,7 @@ export default function Backup() {
       <section className="hero" aria-labelledby="backup-title">
         <h1 id="backup-title">Backup & account</h1>
         <p className="hero-sub">
-          {plural(books.length, 'book')}, {plural(loans.length, 'loan')} and {plural(borrowings?.length ?? 0, 'borrowed book')} on record.
+          {plural(books.length, 'book')}, {plural(loans.length, 'loan')} and {plural(borrowings.length, 'borrowed book')} on record.
         </p>
       </section>
 

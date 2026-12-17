@@ -1,10 +1,10 @@
-// A small in-memory stand-in for the parts of supabase-js the stores use (tables, storage, auth),
+// A small in-memory stand-in for the parts of supabase-js the stores use (tables and functions),
 // so store tests exercise the real query-building and row-mapping code without a network.
 // `failNext` makes the next matching call fail, for testing how the stores clean up after errors.
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 type Row = Record<string, unknown>
-type Op = 'select' | 'insert' | 'update' | 'delete' | 'upload'
+type Op = 'select' | 'insert' | 'update' | 'delete'
 type Result = { data: unknown; error: { message: string; code?: string } | null; count?: number | null }
 
 export function fakeSupabase(
@@ -20,8 +20,7 @@ export function fakeSupabase(
   } = {},
 ) {
   const tables = new Map<string, Row[]>()
-  const files = new Map<string, Blob>()
-  const failures: { table: string; op: Op; message: string; code?: string; after: number }[] = []
+  const failures: { table: string; op: Op; message: string; code?: string }[] = []
   const rowsOf = (table: string) => {
     if (!tables.has(table)) tables.set(table, [])
     return tables.get(table)!
@@ -29,12 +28,7 @@ export function fakeSupabase(
   const takeFailure = (table: string, op: Op) => {
     const index = failures.findIndex((f) => f.table === table && f.op === op)
     if (index === -1) return null
-    const failure = failures[index]
-    if (failure.after > 0) {
-      failure.after--
-      return null
-    }
-    failures.splice(index, 1)
+    const [failure] = failures.splice(index, 1)
     return { message: failure.message, code: failure.code }
   }
 
@@ -125,10 +119,6 @@ export function fakeSupabase(
         filters.push((row) => (row[column] ?? null) === value)
         return builder
       },
-      in(column: string, values: unknown[]) {
-        filters.push((row) => values.includes(row[column]))
-        return builder
-      },
       order(column: string, opts?: { ascending?: boolean }) {
         order.push({ column, ascending: opts?.ascending ?? true })
         return builder
@@ -158,36 +148,14 @@ export function fakeSupabase(
       const failure = takeFailure(name, 'select')
       return failure ? { data: null, error: failure } : { data: rowsOf(`rpc:${name}`), error: null }
     },
-    auth: {
-      getSession: async () => ({ data: { session: options.userId ? { user: { id: options.userId } } : null }, error: null }),
-    },
-    storage: {
-      from: () => ({
-        upload: async (path: string, blob: Blob) => {
-          const failure = takeFailure('storage', 'upload')
-          if (failure) return { data: null, error: failure }
-          files.set(path, blob)
-          return { data: { path }, error: null }
-        },
-        remove: async (paths: string[]) => {
-          for (const path of paths) files.delete(path)
-          return { data: [], error: null }
-        },
-        createSignedUrls: async (paths: string[]) => ({
-          data: paths.map((path) => (files.has(path) ? { path, signedUrl: `https://signed.example/${path}`, error: null } : { path, signedUrl: '', error: 'Object not found' })),
-          error: null,
-        }),
-      }),
-    },
   }
 
   return {
     client: client as unknown as SupabaseClient,
     tables,
-    files,
-    /** Makes a call of this kind fail with the given message (and Postgres/PostgREST code), after letting `after` such calls succeed. */
-    failNext(table: string, op: Op, { message = 'simulated failure', code, after = 0 }: { message?: string; code?: string; after?: number } = {}) {
-      failures.push({ table, op, message, code, after })
+    /** Makes a call of this kind fail with the given message (and Postgres/PostgREST code). */
+    failNext(table: string, op: Op, { message = 'simulated failure', code }: { message?: string; code?: string } = {}) {
+      failures.push({ table, op, message, code })
     },
   }
 }

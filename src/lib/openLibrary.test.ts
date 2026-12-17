@@ -1,18 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fillBlanks, genreFrom, hasBlanks, lookupBook, lookupDetails, lookupIsbn, normalizeIsbn, sameTitle } from './openLibrary'
-
-describe('normalizeIsbn', () => {
-  it('accepts ISBN-10 and ISBN-13 with spaces or dashes', () => {
-    expect(normalizeIsbn('978-0-14-241037-0')).toBe('9780142410370')
-    expect(normalizeIsbn(' 0 14 241037 x ')).toBe('014241037X')
-  })
-
-  it('rejects anything else', () => {
-    expect(normalizeIsbn('12345')).toBeNull()
-    expect(normalizeIsbn('97801424103701')).toBeNull()
-    expect(normalizeIsbn('abc0142410370')).toBeNull()
-  })
-})
+import { fillBlanks, hasBlanks, lookupBook, lookupDetails, lookupIsbn, sameTitle } from './openLibrary'
 
 describe('lookupIsbn', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -65,29 +52,6 @@ describe('lookupIsbn: network failures', () => {
   })
 })
 
-describe('genreFrom (subject lists as Open Library returns them)', () => {
-  it.each([
-    ['an explicit genre tag wins', ['form:novel', 'genre:fantasy', 'English literature', 'Fiction'], 'Fantasy'],
-    ['the first specific subject, not plain "Fiction"', ['Fiction, general', 'Fiction, science fiction, general', 'Science fiction'], 'Science Fiction'],
-    ['subjects are in order of relevance', ['Botany', 'Ecology', 'Philosophy', 'Biography'], 'Nature'],
-    ['children’s books', ['juvenile fiction', 'Schools', 'Fiction', 'Humorous stories'], 'Children’s'],
-    ['nonfiction about technology', ['Artificial intelligence', 'OpenAI', 'ChatGPT'], 'Technology'],
-    ['plain fiction only when nothing else fits', ['Fiction', 'New York (N.Y.)'], 'Fiction'],
-    ['nothing to go on', [], ''],
-    // Subjects that only look like a genre
-    ['time travel is not Travel', ['Fiction', 'Time travel', 'Science fiction'], 'Science Fiction'],
-    ['political science is Politics', ['Political science', 'Democracy'], 'Politics'],
-    ['social science is not Science', ['Social science', 'Ethnic studies', 'Physics'], 'Science'],
-    ['human nature is not Nature', ['Human nature', 'Fiction'], 'Fiction'],
-    ['Romance languages are not Romance', ['Romance languages', 'Grammar'], ''],
-    ['time management is not Business', ['Time management', 'Self-help techniques'], 'Self-Help'],
-    ['classical antiquity is not Classic', ['Classical antiquity', 'History'], 'History'],
-    ['a curly apostrophe still counts', ['Children’s fiction'], 'Children’s'],
-  ])('%s', (_case, subjects, genre) => {
-    expect(genreFrom(subjects)).toBe(genre)
-  })
-})
-
 describe('lookupBook by title', () => {
   afterEach(() => vi.unstubAllGlobals())
 
@@ -109,6 +73,36 @@ describe('lookupBook by title', () => {
     expect(await lookupBook({ title: 'Les Miserables', author: '' })).not.toBeNull()
     respond({ docs: [{ title: 'Война и мир' }] })
     expect(await lookupBook({ title: 'Война и мир', author: 'Лев Толстой' })).not.toBeNull()
+  })
+
+  it('asks for one match and only the details it uses, without saying which page asked', async () => {
+    const fetch = respond({ docs: [] })
+    await lookupBook({ title: 'Emma', author: '' })
+    const [url, options] = fetch.mock.calls[0] as unknown as [URL, RequestInit]
+    expect(url.href).toBe('https://openlibrary.org/search.json?title=Emma&fields=title%2Cauthor_name%2Cfirst_publish_year%2Cnumber_of_pages_median%2Csubject&limit=1')
+    expect(options).toMatchObject({ headers: { Accept: 'application/json' }, referrerPolicy: 'no-referrer' })
+  })
+
+  it('skips a match with no title and authors that aren’t text, and keeps within the database’s lengths', async () => {
+    respond({ docs: [{ author_name: ['Someone'] }] })
+    expect(await lookupIsbn('9780142410370')).toBeNull()
+    respond({ docs: [{ title: 't'.repeat(301), author_name: [7, 'a'.repeat(301)] }] })
+    expect(await lookupIsbn('9780142410370')).toMatchObject({ title: 't'.repeat(300), author: 'a'.repeat(300) })
+  })
+
+  it('keeps the smallest and largest year and page count the database allows', async () => {
+    respond({ docs: [{ title: 'Odd', first_publish_year: 0, number_of_pages_median: 1 }] })
+    expect(await lookupIsbn('9780142410370')).toMatchObject({ year: 0, pages: 1 })
+    respond({ docs: [{ title: 'Odd', first_publish_year: 3000, number_of_pages_median: 100000 }] })
+    expect(await lookupIsbn('9780142410370')).toMatchObject({ year: 3000, pages: 100000 })
+    respond({ docs: [{ title: 'Odd', first_publish_year: 1990.5, number_of_pages_median: 100001 }] })
+    expect(await lookupIsbn('9780142410370')).toMatchObject({ year: null, pages: null })
+  })
+
+  it('uses an ISBN match with the same title, without a second search', async () => {
+    const fetch = respond({ docs: [{ title: 'Kindred', number_of_pages_median: 287 }] })
+    expect(await lookupDetails({ isbn: '9780807083697', title: 'Kindred', author: '' })).toMatchObject({ pages: 287 })
+    expect(fetch).toHaveBeenCalledTimes(1)
   })
 
   it('drops a year or page count no typed value could have', async () => {
@@ -149,6 +143,8 @@ describe('fillBlanks', () => {
   it('knows when there is anything left to fill in', () => {
     expect(hasBlanks({ genre: 'Classic', year: 1990, pages: 200 })).toBe(false)
     expect(hasBlanks({ genre: 'Classic', year: 1990, pages: null })).toBe(true)
+    expect(hasBlanks({ genre: 'Classic', year: null, pages: 200 })).toBe(true)
+    expect(hasBlanks({ genre: '', year: 1990, pages: 200 })).toBe(true)
   })
 })
 
@@ -159,6 +155,7 @@ describe('sameTitle', () => {
     ['Survivor', 'Survivor Song', false],
     ['Sapiens: A Graphic History', 'Sapiens: A Brief History of Humankind', false],
     ['Sapiens: a brief history of humankind', 'Sapiens: A Brief History of Humankind', true],
+    ['The Hobbit: or, There and Back Again', 'The Hobbit', true],
     ['', '', false],
   ])('%s / %s', (a, b, same) => {
     expect(sameTitle(a, b)).toBe(same)

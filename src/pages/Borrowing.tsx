@@ -2,8 +2,9 @@ import BookCover from '../components/BookCover'
 import BorrowedBook from '../components/borrowing/BorrowedBook'
 import BorrowForm from '../components/borrowing/BorrowForm'
 import Panel from '../components/Panel'
-import { daysBetween, formatDate, plural } from '../lib/dates'
+import { daysBetween, formatDate } from '../lib/dates'
 import { groupByName } from '../lib/loans'
+import { cardFile, plural } from '../lib/words'
 import { useLibrary } from '../state/LibraryContext'
 
 // Pink is kept for cards with something overdue.
@@ -31,7 +32,7 @@ export default function BorrowingPage() {
         <p className="hero-sub">
           {open.length === 0
             ? 'Nothing borrowed right now.'
-            : `${plural(open.length, 'book')} from ${sources.length} ${sources.length === 1 ? 'place' : 'places'}. Only you can see this page.`}
+            : `${plural(open.length, 'book')} from ${plural(sources.length, 'place')}. Only you can see this page.`}
         </p>
       </section>
 
@@ -48,7 +49,7 @@ export default function BorrowingPage() {
           <ul className="borrower-grid">
             {sources.map((source, i) => (
               <li key={source.name}>
-                <Panel title={`${source.name.toLowerCase().replace(/\s+/g, '_')}.card`} tone={source.overdue ? 'pink' : tones[i % tones.length]}>
+                <Panel title={cardFile(source.name)} tone={source.overdue ? 'pink' : tones[i % tones.length]}>
                   <h2 className="borrower-name">From {source.name}</h2>
                   <ul className="borrower-books">
                     {source.items.map((b) => (

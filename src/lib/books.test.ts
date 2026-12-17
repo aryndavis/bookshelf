@@ -1,15 +1,37 @@
 import { describe, expect, it, vi } from 'vitest'
 import { MemoryStorage } from '../test/memoryStorage'
-import { findDuplicate, isbn13, newArrivals } from './books'
+import { findDuplicate, newArrivals, pick, toBookInput } from './books'
 import { demoStore } from './demoStore'
 import type { Book } from './types'
 
 const book = (id: string, acquiredOn: string, createdAt = `${acquiredOn}T12:00:00Z`) => ({ id, acquiredOn, createdAt }) as Book
 
+describe('toBookInput', () => {
+  it('drops the id and created date, and keeps the rest', () => {
+    expect(toBookInput({ ...book('m', '2026-10-01'), title: 'Matilda' })).toEqual({ title: 'Matilda', acquiredOn: '2026-10-01' })
+  })
+})
+
+describe('pick', () => {
+  it.each([
+    [0, 'a'],
+    [0.5, 'b'],
+    [0.999, 'c'],
+  ])('a random %f picks %s', (random, item) => {
+    vi.spyOn(Math, 'random').mockReturnValue(random)
+    expect(pick(['a', 'b', 'c'])).toBe(item)
+    vi.restoreAllMocks()
+  })
+})
+
 describe('newArrivals', () => {
   it('lists books acquired since the cutoff, newest first', () => {
     const books = [book('old', '2026-01-02'), book('a', '2026-10-01'), book('b', '2026-10-20'), book('c', '2026-10-20', '2026-10-21T09:00:00Z')]
     expect(newArrivals(books, '2026-09-20').map((b) => b.id)).toEqual(['c', 'b', 'a'])
+  })
+
+  it('counts a book acquired on the cutoff day', () => {
+    expect(newArrivals([book('old', '2026-01-02'), book('edge', '2026-09-20')], '2026-09-20').map((b) => b.id)).toEqual(['edge'])
   })
 
   it('caps the shelf', () => {
@@ -20,14 +42,6 @@ describe('newArrivals', () => {
   it('stays empty when every book is new, so the shelf doesn’t repeat the catalog', () => {
     expect(newArrivals([book('a', '2026-10-27'), book('b', '2026-10-27')], '2026-09-20')).toEqual([])
     expect(newArrivals([], '2026-09-20')).toEqual([])
-  })
-})
-
-describe('isbn13', () => {
-  it('turns an ISBN-10 into its ISBN-13, check digit included', () => {
-    expect(isbn13('0142410373')).toBe('9780142410370')
-    expect(isbn13('080442957X')).toBe('9780804429573')
-    expect(isbn13('9780142410370')).toBe('9780142410370')
   })
 })
 

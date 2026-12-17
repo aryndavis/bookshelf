@@ -58,6 +58,9 @@ describe('coverAuthor', () => {
     ['Simone de Beauvoir', 'DE BEAUVOIR'],
     ['Vincent van Gogh', 'VAN GOGH'],
     ['Grant Wiggins; Jay McTighe', 'WIGGINS'],
+    ['Terry Pratchett and Neil Gaiman', 'PRATCHETT'],
+    ['Anthony St. Clair', 'ST. CLAIR'],
+    ['Ludwig von der Lippe', 'VON DER LIPPE'],
     ['', ''],
   ])('%s → %s', (author, name) => {
     expect(coverAuthor(author)).toBe(name)
