@@ -467,8 +467,11 @@ textarea:focus-visible {
 }
 
 .shelf-scroll {
+  /* Scrolls sideways only. overflow-x: auto alone would also let it scroll up and down, because the NEW tags and
+     a lifted book on hover poke above the row; the padding leaves room for them so they aren't cut off. */
   overflow-x: auto;
-  padding-top: 16px;
+  overflow-y: hidden;
+  padding-top: 28px;
 }
 
 .arrivals-row {
@@ -486,6 +489,11 @@ textarea:focus-visible {
   position: relative;
   display: block;
   transition: translate 0.15s steps(3);
+}
+
+/* The books' screen-reader labels are 1px tall and sit at the bottom by default, one pixel past the shelf. */
+.arrival .sr-only {
+  top: 0;
 }
 
 .arrival:hover,
