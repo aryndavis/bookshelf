@@ -27,10 +27,17 @@ export default function Layout() {
         </p>
       )}
       <header className="site-header">
-        <Link to="/" className="logo">
-          <BookCover title="" color="pink" pattern="hearts" size={34} />
-          <span>{libraryName}</span>
-        </Link>
+        <div className="brand">
+          <Link to="/" className="logo">
+            <BookCover title="" color="pink" pattern="hearts" size={34} />
+            <span>{libraryName}</span>
+          </Link>
+          {mode === 'cloud' && (
+            <Link to="/libraries" className="other-libraries-link">
+              Browse other libraries →
+            </Link>
+          )}
+        </div>
         <nav className="main-nav" aria-label="Main">
           <NavLink to="/" end>
             Catalog <span className="count">{books.length}</span>

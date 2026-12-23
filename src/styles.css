@@ -428,12 +428,17 @@ textarea:focus-visible {
   color: var(--stamp-red);
 }
 
-/* A small link under the catalog's title to the list of every library. */
+/* The link under the library's name in the header, to the list of every library. */
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
 .other-libraries-link {
-  display: inline-block;
-  margin-top: 6px;
+  margin-left: 44px; /* lines up with the name, past the little book */
   color: inherit;
-  font: 500 12px/1 var(--pixel);
+  font: 500 15px/1 var(--pixel);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

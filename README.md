@@ -116,7 +116,7 @@ To add Cynthia’s library at `library.arynlynn.com/cynthia`:
 
 3. Send her the link and her password. She signs in with **Librarian sign in** on her library’s page.
 
-A handle is 2 to 30 lowercase letters, numbers, or dashes, and can't be one of the app's own pages (`add`, `book`, `libraries`, `loans`, and so on). The **Browse other libraries** link under each catalog's title opens a list of every library, so visitors can find one without its link. If someone signed in to one library opens another, they see it as a visitor, with a link back to their own.
+A handle is 2 to 30 lowercase letters, numbers, or dashes, and can't be one of the app's own pages (`add`, `book`, `libraries`, `loans`, and so on). The **Browse other libraries** link under each library's name, at the top of every page, opens a list of every library, so visitors can find one without its link. If someone signed in to one library opens another, they see it as a visitor, with a link back to their own.
 
 ## Deploy on Netlify
 

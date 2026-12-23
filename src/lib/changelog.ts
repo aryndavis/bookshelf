@@ -12,7 +12,7 @@ export const CHANGES: Change[] = [
   {
     date: '2026-12-23',
     title: 'Find every library',
-    body: 'A Browse other libraries link under the catalog’s title opens a list of every library on the site, so you can get to one without its link.',
+    body: 'A Browse other libraries link under the library’s name, at the top of every page, opens a list of every library on the site, so you can get to one without its link.',
   },
   {
     date: '2026-12-23',

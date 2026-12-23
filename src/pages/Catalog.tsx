@@ -33,7 +33,7 @@ const readSort = (params: URLSearchParams) => readOption<Sort>(params, 'sort', S
 const readReading = (params: URLSearchParams) => readOption<Reading>(params, 'reading', READING, 'any')
 
 export default function Catalog() {
-  const { mode, books, activeLoans, canEdit } = useLibrary()
+  const { books, activeLoans, canEdit } = useLibrary()
   // The page's own state is the source of truth; the URL mirrors it so a search survives
   // going back from a book. (React Router's setter can't stack two quick updates.)
   const [params, setParams] = useSearchParams()
@@ -92,14 +92,7 @@ export default function Catalog() {
   return (
     <>
       <section className="hero" aria-labelledby="catalog-title">
-        <div>
-          <h1 id="catalog-title">Book catalog</h1>
-          {mode === 'cloud' && (
-            <Link to="/libraries" className="other-libraries-link">
-              Browse other libraries →
-            </Link>
-          )}
-        </div>
+        <h1 id="catalog-title">Book catalog</h1>
         <ul className="stats" aria-label="Library at a glance">
           <li>
             <strong>{books.length}</strong> {books.length === 1 ? 'book' : 'books'}
