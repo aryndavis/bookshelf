@@ -419,3 +419,80 @@ describe('demo store: when browser storage misbehaves', () => {
     expect((await thisTab.load()).books.map((b) => b.title).sort()).toEqual(['From the other tab', 'From this tab'])
   })
 })
+
+describe('Supabase store: more than one library (supabase/update-2026-12-libraries.sql)', () => {
+  const aryn = '11111111-1111-1111-1111-111111111111'
+  const cynthia = '22222222-2222-2222-2222-222222222222'
+  const libraries = [
+    { owner_id: aryn, handle: 'aryn', name: 'Aryn’s Library', home: true },
+    { owner_id: cynthia, handle: 'cynthia', name: 'Cynthia’s Library', home: false },
+  ]
+  const book = (id: string, owner: string, title: string) => ({
+    id,
+    owner_id: owner,
+    title,
+    author: '',
+    isbn: null,
+    genre: '',
+    year: null,
+    pages: null,
+    cover_color: 'pink',
+    cover_pattern: 'plain',
+    reading_status: null,
+    notes: '',
+    acquired_on: '2026-12-01',
+    created_at: `2026-12-01T00:00:0${id.length}Z`,
+  })
+
+  function twoLibraries() {
+    const outFor: Record<string, unknown>[] = []
+    const db = fakeSupabase({
+      userId: aryn,
+      functions: {
+        library_for: ({ library_handle }) =>
+          libraries.filter((l) => (library_handle === null ? l.home : l.handle === String(library_handle).toLowerCase())).map(({ owner_id, name }) => ({ owner_id, name })),
+        checked_out_books: (args) => {
+          outFor.push(args)
+          return args.library_owner === cynthia ? [{ book_id: 'c1', loaned_on: '2026-12-02', due_on: null }] : []
+        },
+      },
+    })
+    // Every library's books are public, so a signed-in owner can read other people's books too.
+    db.tables.set('books', [book('a1', aryn, 'Matilda'), book('c1', cynthia, 'Beloved'), book('c2', cynthia, 'Kindred')])
+    return { db, outFor }
+  }
+
+  it('finds the library at an address, and the site owner’s at the root', async () => {
+    const store = supabaseStore(twoLibraries().db.client)
+    expect(await store.findLibrary!(null)).toEqual({ ownerId: aryn, name: 'Aryn’s Library' })
+    expect(await store.findLibrary!('cynthia')).toEqual({ ownerId: cynthia, name: 'Cynthia’s Library' })
+    expect(await store.findLibrary!('nobody')).toBeNull()
+  })
+
+  it('an owner’s library has only their own books', async () => {
+    const { books } = await supabaseStore(twoLibraries().db.client).load(aryn)
+    expect(books.map((b) => b.title)).toEqual(['Matilda'])
+  })
+
+  it('visitors see only the library at the address, and which of its books are out', async () => {
+    const { db, outFor } = twoLibraries()
+    const { books, loans } = await supabaseStore(db.client).loadPublic!(cynthia)
+    expect(books.map((b) => b.title).sort()).toEqual(['Beloved', 'Kindred'])
+    expect(outFor).toEqual([{ library_owner: cynthia }])
+    expect(loans).toEqual([expect.objectContaining({ bookId: 'c1', borrower: '' })])
+  })
+
+  it('before the update is run, the root is the one library, named in config.ts', async () => {
+    const db = fakeSupabase()
+    db.failNext('library_for', 'select', { message: 'Could not find the function public.library_for', code: 'PGRST202' })
+    expect(await supabaseStore(db.client).findLibrary!(null)).toEqual({ ownerId: null, name: 'Aryn’s Library' })
+    db.failNext('library_for', 'select', { message: 'Could not find the function public.library_for', code: 'PGRST202' })
+    expect(await supabaseStore(db.client).findLibrary!('cynthia')).toBeNull()
+  })
+
+  it('other lookup errors aren’t mistaken for a missing library', async () => {
+    const db = fakeSupabase()
+    db.failNext('library_for', 'select', { message: 'JWT expired', code: 'PGRST301' })
+    await expect(supabaseStore(db.client).findLibrary!(null)).rejects.toThrow('JWT expired')
+  })
+})

@@ -56,6 +56,7 @@ Every pull request runs lint, type-check, tests and a build in GitHub Actions (`
   - Check out and check in, refusing a double checkout or a second check-in.
   - Borrowed books: add, give back (only once) and remove.
   - The Supabase store runs against an in-memory fake client (`src/test/fakeSupabase.ts`) that mirrors the database constraints (one open loan per book, deletes cascading to loans) and Supabase's row limit. It's also tested on paging past that limit, the public view (no borrower details), and passing database errors on.
+- **More than one library** (`src/lib/libraryPath.test.ts` and the storage contract): reading the library's handle from the address, the same reserved words as the database, each owner loading only their own books, and visitors seeing only the library they opened.
 - **Demo store failures:** corrupt, full or blocked browser storage, and two tabs saving at once.
 - **Older saved demo libraries** still load: ones saved before borrowing existed start with an empty borrowing list.
 - **Covers:** fitting titles and author names (subtitles dropped, three lines, a gentle squeeze, then “…”), and which icon each genre gets, including aliases like Sci-Fi and Kids.
@@ -87,14 +88,33 @@ Without Supabase settings the app runs in **demo mode**: sample books, saved onl
    - Until this is run, the app asks visitors to sign in before showing anything, as before.
 6. **SQL Editor → New query:** paste in [`supabase/update-2026-10.sql`](supabase/update-2026-10.sql) and run it. It adds reading status to books (visible to visitors) and the private `borrowings` table. If you set things up before October 2026, run just this step. The app needs it to load.
 7. **SQL Editor → New query:** paste in [`supabase/update-2026-12.sql`](supabase/update-2026-12.sql) and run it. It stops the same book from being added twice (the same ISBN, or the same title and author). The app already checks before saving; this makes the database refuse duplicates too. If the library already has a book twice, it lists them and stops, so you can delete the extra copies first.
-8. Copy `.env.example` to `.env.local` and fill in the **Project URL** and the **publishable key**. `.env.local` is gitignored.
-9. **GitHub → Settings → Secrets and variables → Actions:** add the same two values as `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Free Supabase projects pause after a week without activity, so [a scheduled workflow](.github/workflows/supabase-keepalive.yml) reads one row of public data twice a week to keep the project awake.
+8. **SQL Editor → New query:** paste in [`supabase/update-2026-12-libraries.sql`](supabase/update-2026-12-libraries.sql) and run it. It lets the site hold more than one library (see [Adding a library](#adding-a-library)) and makes yours the one at the root address. Run it before deploying this version: until it's run, the app shows only your library.
+9. Copy `.env.example` to `.env.local` and fill in the **Project URL** and the **publishable key**. `.env.local` is gitignored.
+10. **GitHub → Settings → Secrets and variables → Actions:** add the same two values as `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Free Supabase projects pause after a week without activity, so [a scheduled workflow](.github/workflows/supabase-keepalive.yml) reads one row of public data twice a week to keep the project awake.
 
 The publishable key is meant to be public; the database rules protect your data. **Never** put the secret / `service_role` key in this app or repo.
 
 When deploying, set the same two `VITE_SUPABASE_…` variables in the host’s build settings.
 
 **Signing in:** visitors see the catalog and book pages. You sign in with **Librarian sign in** in the header. Adding a book, editing, lending, **Who has what** and **Backup** also ask you to sign in.
+
+## Adding a library
+
+Each person gets their own library at `library.arynlynn.com/<handle>`, with its own books, loans, and borrowing. Anyone can browse it, and only that person, signed in, can change it. Mine also opens at `library.arynlynn.com` itself.
+
+To add Cynthia’s library at `library.arynlynn.com/cynthia`:
+
+1. **Authentication → Users → Add user:** create her account with her email and a password, with **Auto Confirm User** checked. Sign-ups stay turned off, so this is the only way in.
+2. **SQL Editor → New query:** run this with her email:
+
+   ```sql
+   insert into public.libraries (owner_id, handle, name)
+   select id, 'cynthia', 'Cynthia’s Library' from auth.users where email = 'her-email@example.com';
+   ```
+
+3. Send her the link and her password. She signs in with **Librarian sign in** on her library’s page.
+
+A handle is 2 to 30 lowercase letters, numbers, or dashes, and can't be one of the app's own pages (`add`, `book`, `loans` and so on). If someone signed in to one library opens another, they see it as a visitor, with a link back to their own.
 
 ## Deploy on Netlify
 
@@ -105,14 +125,14 @@ When deploying, set the same two `VITE_SUPABASE_…` variables in the host’s b
 
 ## Security
 
-- **Row Level Security:** every row has an `owner_id`, and the policies only allow the signed-in owner to read or write it. Signed-out visitors are denied entirely. A book can only have one open loan at a time, which the database enforces.
+- **Row Level Security:** every row has an `owner_id`, and the policies only allow the signed-in owner to read or write it. Visitors can read the books in any library (`update-2026-12-libraries.sql`), and nothing else: loans show only which books are out and when they're due, and borrowings stay private. A book can only have one open loan at a time, which the database enforces.
 - **Content Security Policy:** the app may only load its own files, and may only connect to your Supabase project and Open Library. It sends no third-party scripts, fonts or analytics. `npm run build` writes these headers to `dist/_headers` for hosts that read that file (Cloudflare Pages, Netlify).
 - **CSV export:** cells are quoted, and values starting with `=`, `+`, `-` or `@` are defused so spreadsheet apps can’t run them as formulas.
 - `noindex`: search engines are asked not to index the app.
 
 ## Customize
 
-- Library name, default loan length, and the New Arrivals window: [`src/config.ts`](src/config.ts)
+- Default loan length and the New Arrivals window: [`src/config.ts`](src/config.ts). Each library's name is in the `libraries` table; the name in `config.ts` is only used in demo mode and before `update-2026-12-libraries.sql` has been run.
 - Cover colors and patterns: [`src/components/BookCover.tsx`](src/components/BookCover.tsx). If you add one, also add it to `src/lib/types.ts` and the check constraint in `supabase/schema.sql`.
 - Genre icons (7 × 7 pixel drawings) and the other names a genre can go by: [`src/lib/genreIcons.ts`](src/lib/genreIcons.ts).
 

@@ -1,11 +1,10 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
-import { config } from '../config'
 import { isOverdue } from '../lib/loans'
 import { useLibrary } from '../state/LibraryContext'
 import BookCover from './BookCover'
 
 export default function Layout() {
-  const { mode, books, activeLoans, borrowings, canEdit } = useLibrary()
+  const { mode, libraryName, books, activeLoans, borrowings, canEdit } = useLibrary()
   const overdue = [...activeLoans.values()].filter(isOverdue).length
   const borrowed = borrowings.filter((b) => !b.returnedOn)
   const borrowedOverdue = borrowed.filter(isOverdue).length
@@ -30,7 +29,7 @@ export default function Layout() {
       <header className="site-header">
         <Link to="/" className="logo">
           <BookCover title="" color="pink" pattern="hearts" size={34} />
-          <span>{config.libraryName}</span>
+          <span>{libraryName}</span>
         </Link>
         <nav className="main-nav" aria-label="Main">
           <NavLink to="/" end>
@@ -63,7 +62,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="site-footer">
-        <span>✦ {config.libraryName} ✦ please return books in the condition you found them ✦</span>
+        <span>✦ {libraryName} ✦ please return books in the condition you found them ✦</span>
       </footer>
     </>
   )

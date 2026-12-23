@@ -10,6 +10,11 @@ export interface Change {
 
 export const CHANGES: Change[] = [
   {
+    date: '2026-12-23',
+    title: 'Cynthia’s Library',
+    body: 'The library has a neighbor. Cynthia has her own shelf at library.arynlynn.com/cynthia, with her own books and loans, and you can browse it the same way you browse mine.',
+  },
+  {
     date: '2026-12-11',
     title: 'One copy of each book',
     body: 'The library won’t take the same book twice. If I scan or type a book that’s already on the shelf, it says so and links to the copy I have.',

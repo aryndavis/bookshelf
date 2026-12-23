@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { config } from '../config'
 import { DUPLICATE_BOOK } from './books'
-import type { Book, BookInput, Borrowing, BorrowingInput, LibraryStore, Loan, LoanInput } from './types'
+import type { Book, BookInput, Borrowing, BorrowingInput, LibraryInfo, LibraryStore, Loan, LoanInput } from './types'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY) as string | undefined
@@ -145,12 +146,12 @@ export const publicViewMissing = (error: unknown) => NO_PUBLIC_VIEW.includes((er
 // Supabase returns at most 1000 rows per request by default, so read whole tables page by page.
 const PAGE_SIZE = 1000
 
-async function selectAll<Row>(client: SupabaseClient, table: string, columns: string, newestFirst: string): Promise<Row[]> {
+async function selectAll<Row>(client: SupabaseClient, table: string, columns: string, newestFirst: string, ownerId?: string | null): Promise<Row[]> {
   const rows: Row[] = []
   for (;;) {
-    const { data, error, count } = await client
-      .from(table)
-      .select(columns, { count: 'exact' })
+    const all = client.from(table).select(columns, { count: 'exact' })
+    // Every library's books are public, so a load for one library names whose books it wants.
+    const { data, error, count } = await (ownerId ? all.eq('owner_id', ownerId) : all)
       .order(newestFirst, { ascending: false })
       .order('id') // tie-breaker so pages don't overlap or skip rows
       .range(rows.length, rows.length + PAGE_SIZE - 1)
@@ -161,22 +162,25 @@ async function selectAll<Row>(client: SupabaseClient, table: string, columns: st
   }
 }
 
-const loadBooks = (client: SupabaseClient) => selectAll<BookRow>(client, 'books', bookColumns, 'created_at')
+const loadBooks = (client: SupabaseClient, ownerId?: string | null) => selectAll<BookRow>(client, 'books', bookColumns, 'created_at', ownerId)
 const loadBorrowings = async (client: SupabaseClient) =>
   (await selectAll<BorrowingRow>(client, 'borrowings', borrowingColumns, 'borrowed_on')).map(fromBorrowingRow)
 
 export function supabaseStore(client: SupabaseClient): LibraryStore {
   return {
-    async load() {
+    async load(ownerId) {
       const [books, loans, borrowings] = await Promise.all([
-        loadBooks(client),
+        loadBooks(client, ownerId),
         selectAll<LoanRow>(client, 'loans', loanColumns, 'loaned_on'),
         loadBorrowings(client),
       ])
       return { books: books.map(fromBookRow), loans: loans.map(fromLoanRow), borrowings }
     },
-    async loadPublic() {
-      const [books, out] = await Promise.all([loadBooks(client), client.rpc('checked_out_books')])
+    async loadPublic(ownerId) {
+      const [books, out] = await Promise.all([
+        loadBooks(client, ownerId),
+        ownerId ? client.rpc('checked_out_books', { library_owner: ownerId }) : client.rpc('checked_out_books'),
+      ])
       if (out.error) throw friendly(out.error)
       const loans = (out.data as { book_id: string; loaned_on: string; due_on: string | null }[]).map((row): Loan => ({
         id: `public-${row.book_id}`,
@@ -190,6 +194,20 @@ export function supabaseStore(client: SupabaseClient): LibraryStore {
         createdAt: row.loaned_on,
       }))
       return { books: books.map(fromBookRow), loans, borrowings: [] }
+    },
+    async findLibrary(handle) {
+      const { data, error } = await client.rpc('library_for', { library_handle: handle })
+      if (error) {
+        // No libraries table yet: the site owner's library is the only one, named in config.ts.
+        if (error.code === 'PGRST202') return handle === null ? { ownerId: null, name: config.libraryName } : null
+        throw friendly(error)
+      }
+      const row = (data as { owner_id: string; name: string }[])[0]
+      return row ? ({ ownerId: row.owner_id, name: row.name } satisfies LibraryInfo) : null
+    },
+    async myLibrary() {
+      const { data, error } = await client.rpc('my_library')
+      return error ? null : ((data as string | null) ?? null)
     },
     async addBook(input) {
       const { data, error } = await client.from('books').insert(toBookRow(input)).select(bookColumns).single()

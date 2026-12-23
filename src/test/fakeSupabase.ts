@@ -17,6 +17,8 @@ export function fakeSupabase(
     cascades?: Record<string, { table: string; column: string }[]>
     /** Like the project's "Max rows" API setting: no answer has more rows than this, whatever range was asked for. */
     maxRows?: number
+    /** Database functions that answer from their arguments. Others return the rows in the `rpc:<name>` table. */
+    functions?: Record<string, (args: Record<string, unknown>) => unknown>
   } = {},
 ) {
   const tables = new Map<string, Row[]>()
@@ -144,9 +146,11 @@ export function fakeSupabase(
 
   const client = {
     from: (table: string) => query(table),
-    rpc: async (name: string) => {
+    rpc: async (name: string, args: Record<string, unknown> = {}) => {
       const failure = takeFailure(name, 'select')
-      return failure ? { data: null, error: failure } : { data: rowsOf(`rpc:${name}`), error: null }
+      if (failure) return { data: null, error: failure }
+      const answer = options.functions?.[name]
+      return { data: answer ? answer(args) : rowsOf(`rpc:${name}`), error: null }
     },
   }
 

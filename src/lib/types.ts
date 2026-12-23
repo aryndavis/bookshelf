@@ -66,14 +66,27 @@ export interface LibraryData {
   borrowings: Borrowing[]
 }
 
+/** One person's library, as found from its address. */
+export interface LibraryInfo {
+  /** Whose library it is. Null when the database has no libraries table yet (supabase/update-2026-12-libraries.sql). */
+  ownerId: string | null
+  /** "Aryn’s Library" */
+  name: string
+}
+
 /** Where the library's data lives: Supabase in real use, or this browser in demo mode. */
 export interface LibraryStore {
-  load(): Promise<LibraryData>
+  /** The signed-in owner's library. With `ownerId`, only that person's books (others' public books are left out). */
+  load(ownerId?: string | null): Promise<LibraryData>
   /**
-   * What visitors who aren't signed in can see: the owner's books, and which are checked out.
-   * Those loans have no borrower, contact or notes, and borrowings stay private. Not available in demo mode.
+   * What visitors can see of a library (the site owner's when `ownerId` is left out): its books, and which are
+   * checked out. Those loans have no borrower, contact or notes, and borrowings stay private. Not available in demo mode.
    */
-  loadPublic?(): Promise<LibraryData>
+  loadPublic?(ownerId?: string | null): Promise<LibraryData>
+  /** The library at an address (null `handle`: the site owner's), or null when there isn't one. Not in demo mode. */
+  findLibrary?(handle: string | null): Promise<LibraryInfo | null>
+  /** The signed-in person's own library: '' for the site owner's, its handle for anyone else's, null if they have none. */
+  myLibrary?(): Promise<string | null>
   addBook(input: BookInput): Promise<Book>
   updateBook(id: string, input: BookInput): Promise<Book>
   deleteBook(id: string): Promise<void>
