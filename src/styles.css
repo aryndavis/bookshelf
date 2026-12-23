@@ -435,18 +435,23 @@ textarea:focus-visible {
   align-items: flex-start;
   gap: 14px;
 }
+.other-libraries-link {
+  margin-left: 72px; /* indented under the name, past the little book */
+  color: inherit;
+  font: 500 15px/1 var(--pixel);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* On phones the bigger name would push "Librarian sign in" onto its own line. */
 @media (max-width: 520px) {
   .logo {
     font-size: 1.5rem;
   }
-}
-.other-libraries-link {
-  margin-left: 44px; /* lines up with the name, past the little book */
-  color: inherit;
-  font: 500 15px/1 var(--pixel);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  .other-libraries-link {
+    margin-left: 64px;
+    font-size: 13px;
+  }
 }
 
 /* ---------- New arrivals shelf ---------- */
