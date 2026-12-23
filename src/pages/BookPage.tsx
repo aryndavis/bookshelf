@@ -8,6 +8,7 @@ import ReadingStatusPicker from '../components/book/ReadingStatusPicker'
 import FormError from '../components/FormError'
 import NotInCatalog from '../components/NotInCatalog'
 import Stamp, { type StampKind } from '../components/Stamp'
+import { useAction } from '../hooks/useAction'
 import { formatDate, today } from '../lib/dates'
 import { isOverdue } from '../lib/loans'
 import { READING_LABELS } from '../lib/reading'
@@ -26,7 +27,7 @@ export default function BookPage() {
   const [stamp, setStamp] = useState<{ kind: StampKind; key: number; date: string } | null>(null)
   const [announcement, setAnnouncement] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const { busy: deleting, error: deleteError, run: runDelete } = useAction()
   const titleRef = useRef<HTMLHeadingElement>(null)
   // Read once, then cleared from history so the note doesn't come back on reload.
   const [justAdded, setJustAdded] = useState(() => (location.state as { added?: boolean } | null)?.added === true)
@@ -146,15 +147,16 @@ export default function BookPage() {
                   <button
                     type="button"
                     className="pixel-button danger"
-                    onClick={async () => {
-                      setDeleteError(null)
-                      try {
-                        await deleteBook(book.id)
-                        navigate('/', { replace: true })
-                      } catch (e) {
-                        setDeleteError(`Couldn’t remove it: ${(e as Error).message}`)
-                      }
-                    }}
+                    disabled={deleting}
+                    onClick={() =>
+                      runDelete(
+                        async () => {
+                          await deleteBook(book.id)
+                          navigate('/', { replace: true })
+                        },
+                        { keepBusy: true },
+                      )
+                    }
                   >
                     Yes, remove
                   </button>
@@ -169,7 +171,7 @@ export default function BookPage() {
               )}
             </div>
           )}
-          <FormError message={deleteError} />
+          <FormError message={deleteError && `Couldn’t remove it: ${deleteError}`} />
         </div>
       </div>
 
