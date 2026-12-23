@@ -76,7 +76,7 @@ as $$
   from public.libraries l
   where l.owner_id = (select auth.uid())
 $$;
-revoke all on function public.my_library() from public;
+revoke all on function public.my_library() from public, anon;
 grant execute on function public.my_library() to authenticated;
 
 -- Which of a library's books are out right now, without borrower names, contact details or notes.
