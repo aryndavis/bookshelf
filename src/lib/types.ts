@@ -19,6 +19,9 @@ export interface Book {
   coverPattern: CoverPattern
   /** Null for books added before reading status existed, until it's set. */
   readingStatus: ReadingStatus | null
+  /** ISO dates (YYYY-MM-DD) I started and finished reading it, if I want to track them. */
+  startedOn: string | null
+  finishedOn: string | null
   notes: string
   /** ISO date (YYYY-MM-DD) the book joined the library. */
   acquiredOn: string

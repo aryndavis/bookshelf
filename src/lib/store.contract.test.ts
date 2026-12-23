@@ -21,6 +21,8 @@ const bookInput = (patch: Partial<BookInput> = {}): BookInput => ({
   coverColor: 'pink',
   coverPattern: 'hearts',
   readingStatus: 'read',
+  startedOn: '2026-10-16',
+  finishedOn: '2026-10-20',
   notes: '',
   acquiredOn: '2026-10-15',
   ...patch,
@@ -376,6 +378,12 @@ describe('demo store: when browser storage misbehaves', () => {
     const { readingStatus: _, ...old } = { ...bookInput(), id: 'b1', createdAt: '2026-01-01' }
     storage.setItem(STORAGE_KEY, JSON.stringify({ books: [old], loans: [] }))
     expect((await demoStore().load()).books).toEqual([{ ...old, readingStatus: null }])
+  })
+
+  it('keeps books saved before reading dates existed, with no dates yet', async () => {
+    const { startedOn: _s, finishedOn: _f, ...old } = { ...bookInput(), id: 'b1', createdAt: '2026-01-01' }
+    storage.setItem(STORAGE_KEY, JSON.stringify({ books: [old], loans: [] }))
+    expect((await demoStore().load()).books).toEqual([{ ...old, startedOn: null, finishedOn: null }])
   })
 
   it('recovers with sample books instead of crashing when the saved data is corrupt', async () => {

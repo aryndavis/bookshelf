@@ -25,8 +25,17 @@ describe('parseDraft', () => {
     [{ pages: '100001' }, 'Pages should be a whole number.'],
     [{ acquiredOn: '' }, 'When did it join the library?'],
     [{ acquiredOn: '2999-01-01' }, 'The date it joined the library can’t be in the future.'],
+    [{ startedOn: '2999-01-01' }, 'Reading dates can’t be in the future.'],
+    [{ finishedOn: '2999-01-01' }, 'Reading dates can’t be in the future.'],
+    [{ startedOn: '2026-11-10', finishedOn: '2026-11-09' }, 'The finish date can’t be before the start date.'],
   ])('explains what to fix: %o', (patch, message) => {
     expect(parseDraft(draft(patch))).toBe(message)
+  })
+
+  it('keeps reading dates optional: blank is none, and a book can be finished the day it’s started', () => {
+    expect(parseDraft(draft({ startedOn: '', finishedOn: '' }))).toMatchObject({ startedOn: null, finishedOn: null })
+    expect(parseDraft(draft({ startedOn: '', finishedOn: '2026-11-09' }))).toMatchObject({ startedOn: null, finishedOn: '2026-11-09' })
+    expect(parseDraft(draft({ startedOn: '2026-11-09', finishedOn: '2026-11-09' }))).toMatchObject({ startedOn: '2026-11-09', finishedOn: '2026-11-09' })
   })
 
   it('takes the first and last year and page count the database allows', () => {

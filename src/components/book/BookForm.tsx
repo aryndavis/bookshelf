@@ -218,6 +218,20 @@ export default function BookForm({ existing }: { existing?: Book }) {
                   ))}
                 </select>
               </label>
+              <div className="field-row">
+                <label>
+                  <span>
+                    Started <small>(optional)</small>
+                  </span>
+                  <input type="date" value={draft.startedOn} max={today()} onChange={(e) => set('startedOn', e.target.value)} />
+                </label>
+                <label>
+                  <span>
+                    Finished <small>(optional)</small>
+                  </span>
+                  <input type="date" value={draft.finishedOn} min={draft.startedOn || undefined} max={today()} onChange={(e) => set('finishedOn', e.target.value)} />
+                </label>
+              </div>
               <label>
                 <span>Joined the library on</span>
                 <input type="date" value={draft.acquiredOn} max={today()} onChange={(e) => set('acquiredOn', e.target.value)} />
