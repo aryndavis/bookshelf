@@ -319,7 +319,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 10px;
   color: var(--ink);
-  font: 600 1.5rem/1 var(--pixel);
+  font: 600 1.9rem/1 var(--pixel);
   text-decoration: none;
 }
 
@@ -433,7 +433,13 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 14px;
+}
+/* On phones the bigger name would push "Librarian sign in" onto its own line. */
+@media (max-width: 520px) {
+  .logo {
+    font-size: 1.5rem;
+  }
 }
 .other-libraries-link {
   margin-left: 44px; /* lines up with the name, past the little book */
