@@ -69,6 +69,8 @@ export function LibraryProvider({ handle, children }: { handle: string | null; c
     dispatch({ type: 'cleared' })
     setError(null)
     setStatus('loading')
+    // If finding the library failed, nothing would load after this: look it up again.
+    if (found === undefined) setLookups((n) => n + 1)
   })
   const userId = session?.user.id
   const checkingLogin = session === undefined
