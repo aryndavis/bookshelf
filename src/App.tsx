@@ -1,4 +1,4 @@
-import { lazy } from 'react'
+import { lazy, useState } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import BookCover from './components/BookCover'
 import Layout from './components/Layout'
@@ -22,6 +22,9 @@ const Backup = lazy(() => import('./pages/Backup'))
 /** Shows the login, loading, or error screen until the library is ready. */
 function Gate() {
   const { status, error, reload, signOut, mode, canEdit } = useLibrary()
+  // A visitor's load can fail before the site's pages (and its sign-in link) are drawn, so the error screen
+  // offers the sign-in card too: the owner can still get in when the public view is broken.
+  const [signingIn, setSigningIn] = useState(false)
   if (status === 'signed-out') return <Login />
   if (status === 'loading') {
     return (
@@ -31,6 +34,7 @@ function Gate() {
       </main>
     )
   }
+  if (status === 'error' && signingIn && !canEdit) return <Login />
   if (status === 'error') {
     return (
       <main className="loading-page" id="main">
@@ -43,6 +47,11 @@ function Gate() {
             {mode === 'cloud' && canEdit && (
               <button type="button" className="pixel-button secondary" onClick={() => signOut()}>
                 Sign out
+              </button>
+            )}
+            {mode === 'cloud' && !canEdit && (
+              <button type="button" className="pixel-button secondary" onClick={() => setSigningIn(true)}>
+                Librarian sign in
               </button>
             )}
           </div>
