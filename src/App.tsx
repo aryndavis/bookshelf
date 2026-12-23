@@ -10,6 +10,7 @@ import Catalog from './pages/Catalog'
 import Changelog from './pages/Changelog'
 import Login from './pages/Login'
 import SignIn from './pages/SignIn'
+import { libraryHandle } from './lib/libraryPath'
 import { LibraryProvider, useLibrary } from './state/LibraryContext'
 
 // Owner-only pages load on first use, so visitors don't download them.
@@ -23,6 +24,20 @@ const Backup = lazy(() => import('./pages/Backup'))
 function Gate() {
   const { status, error, reload, signOut, mode, canEdit } = useLibrary()
   if (status === 'signed-out') return <Login />
+  if (status === 'missing') {
+    return (
+      <main className="loading-page" id="main">
+        <Panel title="not_found.txt" tone="pink" className="narrow">
+          <p>There’s no library at this address. Check the link for a typo.</p>
+          <div className="button-row">
+            <a className="pixel-button" href="/">
+              Go to the main library
+            </a>
+          </div>
+        </Panel>
+      </main>
+    )
+  }
   if (status === 'loading') {
     return (
       <main className="loading-page" id="main" aria-busy="true">
@@ -103,10 +118,14 @@ function Gate() {
   )
 }
 
+// Each library lives under its own handle (/cynthia/…), and the site owner's at the root, so every link in the
+// app stays relative to whichever library this is.
+const handle = libraryHandle(window.location.pathname)
+
 export default function App() {
   return (
-    <BrowserRouter>
-      <LibraryProvider>
+    <BrowserRouter basename={handle ? `/${handle}` : undefined}>
+      <LibraryProvider handle={handle}>
         <Gate />
       </LibraryProvider>
     </BrowserRouter>

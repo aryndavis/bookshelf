@@ -1,20 +1,27 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
+import { config } from '../config'
 import { demoStore, STORAGE_KEY } from '../lib/demoStore'
 import { publicViewMissing, supabase, supabaseStore } from '../lib/supabase'
-import type { Book, BookInput, Borrowing, BorrowingInput, Loan, LoanInput } from '../lib/types'
+import type { Book, BookInput, Borrowing, BorrowingInput, LibraryInfo, Loan, LoanInput } from '../lib/types'
 import { activeLoansFor, emptyLibrary, libraryReducer } from './libraryData'
 import { useAuthSession } from './useAuthSession'
 
 // 'signed-out' only happens when the public view isn't set up (supabase/public-view.sql not run yet):
-// then the app falls back to asking for a login before showing anything.
-type Status = 'loading' | 'signed-out' | 'ready' | 'error'
+// then the app falls back to asking for a login before showing anything. 'missing': no library at this address.
+type Status = 'loading' | 'signed-out' | 'ready' | 'error' | 'missing'
 
 interface LibraryValue {
   /** 'cloud' when Supabase is configured; 'demo' keeps data in this browser. */
   mode: 'cloud' | 'demo'
   status: Status
-  /** True when the owner is signed in (or in demo mode). Visitors can only look. */
+  /** "Aryn’s Library" */
+  libraryName: string
+  /** True when this library's owner is signed in (or in demo mode). Visitors can only look. */
   canEdit: boolean
+  /** Signed in, but as the owner of a different library: they see this one as a visitor. */
+  signedInElsewhere: boolean
+  /** Where that person's own library is ('' for the site owner's), once known. */
+  ownLibraryPath: string | null
   error: string | null
   userEmail: string | null
   books: Book[]
@@ -38,9 +45,15 @@ interface LibraryValue {
 
 const LibraryContext = createContext<LibraryValue | null>(null)
 
-export function LibraryProvider({ children }: { children: ReactNode }) {
+/** `handle` picks the library from the address (null: the site owner's, at the root). */
+export function LibraryProvider({ handle, children }: { handle: string | null; children: ReactNode }) {
   const mode = supabase ? 'cloud' : 'demo'
   const store = useMemo(() => (supabase ? supabaseStore(supabase) : demoStore()), [])
+  // Which library this is: undefined while looking it up, null when there's none at this address.
+  // Demo mode has just the one library, in this browser.
+  const [found, setFound] = useState<LibraryInfo | null | undefined>(store.findLibrary ? undefined : { ownerId: null, name: config.libraryName })
+  // Bumped by Try again when the lookup itself failed.
+  const [lookups, setLookups] = useState(0)
   const [status, setStatus] = useState<Status>('loading')
   const [error, setError] = useState<string | null>(null)
   const [library, dispatch] = useReducer(libraryReducer, undefined, emptyLibrary)
@@ -59,14 +72,48 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   })
   const userId = session?.user.id
   const checkingLogin = session === undefined
-  const signedIn = mode === 'demo' || Boolean(userId)
+  // Without a libraries table (ownerId null), whoever can sign in is the owner, as before.
+  const canEdit = mode === 'demo' || (Boolean(userId) && (found?.ownerId == null || found.ownerId === userId))
+  const signedInElsewhere = mode === 'cloud' && Boolean(userId) && !canEdit && Boolean(found)
+  const [ownLibrary, setOwnLibrary] = useState<{ userId: string; path: string | null }>()
+
+  useEffect(() => {
+    if (!store.findLibrary) return
+    let current = true
+    store.findLibrary(handle).then(
+      (library) => current && setFound(library),
+      (e: Error) => {
+        if (!current) return
+        setError(e.message)
+        setStatus('error')
+      },
+    )
+    return () => {
+      current = false
+    }
+  }, [store, handle, lookups])
+
+  useEffect(() => {
+    if (found) document.title = found.name
+  }, [found])
+
+  // Someone signed in to another library: find theirs, so the sign-in card can send them there.
+  useEffect(() => {
+    if (!signedInElsewhere || !userId || !store.myLibrary) return
+    let current = true
+    store.myLibrary().then((path) => current && setOwnLibrary({ userId, path }))
+    return () => {
+      current = false
+    }
+  }, [signedInElsewhere, userId, store])
 
   // Fetches the library. Whatever starts a load (signing in or out, or Try again) shows the loading screen;
   // this only fills in the result.
   const fetchLibrary = useCallback(
     (asVisitor: boolean) => {
       const run = ++loadRun.current
-      const request = asVisitor ? (store.loadPublic?.() ?? Promise.reject(new Error('No public view'))) : store.load()
+      const ownerId = found?.ownerId
+      const request = asVisitor ? (store.loadPublic?.(ownerId) ?? Promise.reject(new Error('No public view'))) : store.load(ownerId)
       request
         .then((data) => {
           if (run !== loadRun.current) return
@@ -84,7 +131,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
           setStatus('error')
         })
     },
-    [store],
+    [store, found],
   )
 
   // Demo mode: when another tab saves, quietly pick up its changes (no loading screen) so this tab
@@ -108,11 +155,11 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   }, [mode, store])
 
   useEffect(() => {
-    if (checkingLogin) return
-    // Signed out: show the public, read-only library.
-    fetchLibrary(!signedIn)
+    if (checkingLogin || !found) return
+    // Signed out, or signed in to another library: show the public, read-only library.
+    fetchLibrary(!canEdit)
     // Keyed on the user id, so token refreshes don't trigger a reload.
-  }, [checkingLogin, signedIn, userId, fetchLibrary])
+  }, [checkingLogin, canEdit, userId, found, fetchLibrary])
 
   const activeLoans = useMemo(() => activeLoansFor({ books, loans }), [books, loans])
 
@@ -126,8 +173,11 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 
   const value: LibraryValue = {
     mode,
-    status,
-    canEdit: signedIn,
+    status: found === null ? 'missing' : status,
+    libraryName: found?.name ?? config.libraryName,
+    canEdit,
+    signedInElsewhere,
+    ownLibraryPath: ownLibrary && ownLibrary.userId === userId ? ownLibrary.path : null,
     error,
     userEmail: session?.user.email ?? null,
     books,
@@ -137,7 +187,8 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     reload: () => {
       setError(null)
       setStatus('loading')
-      fetchLibrary(!signedIn)
+      if (found === undefined) setLookups((n) => n + 1)
+      else fetchLibrary(!canEdit)
     },
     async signIn(email, password) {
       if (!supabase) return
