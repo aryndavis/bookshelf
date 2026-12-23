@@ -498,6 +498,29 @@ describe('Supabase store: more than one library (supabase/update-2026-12-librari
     expect(await supabaseStore(db.client).findLibrary!('cynthia')).toBeNull()
   })
 
+  it('lists every library, the site owner’s first', async () => {
+    const db = fakeSupabase({
+      functions: {
+        library_list: () => [
+          { path: '', name: 'Aryn’s Library' },
+          { path: 'cynthia', name: 'Cynthia’s Library' },
+        ],
+      },
+    })
+    expect(await supabaseStore(db.client).listLibraries!()).toEqual([
+      { path: '', name: 'Aryn’s Library' },
+      { path: 'cynthia', name: 'Cynthia’s Library' },
+    ])
+  })
+
+  it('lists no libraries before the list update is run, and passes other errors on', async () => {
+    const db = fakeSupabase()
+    db.failNext('library_list', 'select', { message: 'Could not find the function public.library_list', code: 'PGRST202' })
+    expect(await supabaseStore(db.client).listLibraries!()).toEqual([])
+    db.failNext('library_list', 'select', { message: 'JWT expired', code: 'PGRST301' })
+    await expect(supabaseStore(db.client).listLibraries!()).rejects.toThrow('JWT expired')
+  })
+
   it('other lookup errors aren’t mistaken for a missing library', async () => {
     const db = fakeSupabase()
     db.failNext('library_for', 'select', { message: 'JWT expired', code: 'PGRST301' })

@@ -428,6 +428,16 @@ textarea:focus-visible {
   color: var(--stamp-red);
 }
 
+/* A small link under the catalog's title to the list of every library. */
+.other-libraries-link {
+  display: inline-block;
+  margin-top: 6px;
+  color: inherit;
+  font: 500 12px/1 var(--pixel);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ---------- New arrivals shelf ---------- */
 
 .arrivals {
@@ -1537,4 +1547,33 @@ legend {
   margin: 0 0 4px;
   font: 1.25rem var(--terminal);
   color: var(--pink-deep);
+}
+
+/* ---------- All libraries ---------- */
+
+.library-directory {
+  max-width: 560px;
+}
+.library-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.library-list a {
+  color: inherit;
+  font: 600 1.15rem var(--pixel);
+  text-underline-offset: 4px;
+}
+.here-tag {
+  padding: 3px 8px;
+  border: 2px dashed var(--ink);
+  font: 1rem/1 var(--terminal);
 }

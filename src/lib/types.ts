@@ -88,6 +88,8 @@ export interface LibraryStore {
   loadPublic?(ownerId?: string | null): Promise<LibraryData>
   /** The library at an address (null `handle`: the site owner's), or null when there isn't one. Not in demo mode. */
   findLibrary?(handle: string | null): Promise<LibraryInfo | null>
+  /** Every library, the site owner's first: its path ('' for the root, otherwise its handle) and name. Not in demo mode. */
+  listLibraries?(): Promise<{ path: string; name: string }[]>
   /** The signed-in person's own library: '' for the site owner's, its handle for anyone else's, null if they have none. */
   myLibrary?(): Promise<string | null>
   addBook(input: BookInput): Promise<Book>

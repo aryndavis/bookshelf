@@ -11,6 +11,11 @@ export interface Change {
 export const CHANGES: Change[] = [
   {
     date: '2026-12-23',
+    title: 'Find every library',
+    body: 'A Browse other libraries link under the catalog’s title opens a list of every library on the site, so you can get to one without its link.',
+  },
+  {
+    date: '2026-12-23',
     title: 'Started and finished dates',
     body: 'Each book can now keep the dates I started and finished reading it. They’re optional, and when I fill them in, they show on the book’s page.',
   },

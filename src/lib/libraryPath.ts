@@ -1,8 +1,8 @@
 /**
  * The app's own top-level paths. No library can take one of these as its handle (the same list is in
- * supabase/update-2026-12-libraries.sql).
+ * supabase/update-2026-12-library-list.sql).
  */
-export const RESERVED = ['add', 'assets', 'backup', 'book', 'borrowing', 'changelog', 'loans', 'signin']
+export const RESERVED = ['add', 'assets', 'backup', 'book', 'borrowing', 'changelog', 'libraries', 'loans', 'signin']
 
 const HANDLE = /^[a-z0-9][a-z0-9-]{1,29}$/
 

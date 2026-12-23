@@ -211,6 +211,15 @@ export function supabaseStore(client: SupabaseClient): LibraryStore {
       const row = (data as { owner_id: string; name: string }[])[0]
       return row ? ({ ownerId: row.owner_id, name: row.name } satisfies LibraryInfo) : null
     },
+    async listLibraries() {
+      const { data, error } = await client.rpc('library_list')
+      if (error) {
+        // Before update-2026-12-library-list.sql is run, there's no list to show.
+        if (error.code === 'PGRST202') return []
+        throw friendly(error)
+      }
+      return data as { path: string; name: string }[]
+    },
     async myLibrary() {
       const { data, error } = await client.rpc('my_library')
       return error ? null : ((data as string | null) ?? null)

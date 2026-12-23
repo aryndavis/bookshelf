@@ -8,6 +8,7 @@ import Panel from './components/Panel'
 import BookPage from './pages/BookPage'
 import Catalog from './pages/Catalog'
 import Changelog from './pages/Changelog'
+import Libraries from './pages/Libraries'
 import Login from './pages/Login'
 import SignIn from './pages/SignIn'
 import { libraryHandle } from './lib/libraryPath'
@@ -120,6 +121,7 @@ function Gate() {
           }
         />
         <Route path="changelog" element={<Changelog />} />
+        <Route path="libraries" element={<Libraries />} />
         <Route path="signin" element={<SignIn />} />
         <Route path="*" element={<NotInCatalog message="This page wandered off the shelf." />} />
       </Route>

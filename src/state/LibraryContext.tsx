@@ -22,6 +22,10 @@ interface LibraryValue {
   signedInElsewhere: boolean
   /** Where that person's own library is ('' for the site owner's), once known. */
   ownLibraryPath: string | null
+  /** This library's path: '' at the root, otherwise its handle. */
+  libraryPath: string
+  /** Every library on the site (undefined in demo mode, where there's only this one). */
+  listLibraries?: () => Promise<{ path: string; name: string }[]>
   error: string | null
   userEmail: string | null
   books: Book[]
@@ -180,6 +184,8 @@ export function LibraryProvider({ handle, children }: { handle: string | null; c
     canEdit,
     signedInElsewhere,
     ownLibraryPath: ownLibrary && ownLibrary.userId === userId ? ownLibrary.path : null,
+    libraryPath: handle ?? '',
+    listLibraries: store.listLibraries,
     error,
     userEmail: session?.user.email ?? null,
     books,
