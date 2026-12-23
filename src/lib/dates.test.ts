@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, daysBetween, formatDate, plural, stampDate, toIsoDate } from './dates'
+import { addDays, daysBetween, formatDate, stampDate, toIsoDate } from './dates'
 
 describe('dates', () => {
   it('formats local dates as YYYY-MM-DD', () => {
@@ -23,11 +23,5 @@ describe('dates', () => {
   it('formats for people and for library stamps', () => {
     expect(formatDate('2026-10-05')).toBe('Oct 5, 2026')
     expect(stampDate('2026-10-05')).toBe('OCT 05 2026')
-  })
-
-  it('pluralizes', () => {
-    expect(plural(1, 'day')).toBe('1 day')
-    expect(plural(0, 'day')).toBe('0 days')
-    expect(plural(3, 'book')).toBe('3 books')
   })
 })

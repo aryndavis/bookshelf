@@ -1,11 +1,9 @@
-import { addDays, today } from './dates'
-import type { Book, Borrowing, LibraryStore, Loan } from './types'
 import { DUPLICATE_BOOK, findDuplicate } from './books'
+import { addDays, today } from './dates'
+import type { Book, Borrowing, LibraryData, LibraryStore, Loan } from './types'
 
-// Demo mode: used until Supabase is configured. Data stays in this browser only.
+// Demo mode: used until Supabase is configured. LibraryData stays in this browser only.
 export const STORAGE_KEY = 'bookshelf-demo-v1'
-
-type Data = { books: Book[]; loans: Loan[]; borrowings: Borrowing[] }
 
 // randomUUID only exists in secure contexts (HTTPS/localhost); getRandomValues also works over plain HTTP,
 // e.g. when the dev server is opened from a phone on the LAN.
@@ -17,7 +15,7 @@ const newId = () =>
       )
 const now = () => new Date().toISOString()
 
-function sampleData(): Data {
+function sampleData(): LibraryData {
   const t = today()
   const book = (title: string, author: string, coverColor: Book['coverColor'], coverPattern: Book['coverPattern'], daysAgo: number, genre = '', readingStatus: Book['readingStatus'] = 'read'): Book => ({
     id: newId(),
@@ -78,17 +76,17 @@ function sampleData(): Data {
 }
 
 /** The saved library, or null if storage is unavailable, empty, or doesn't hold library data. */
-function stored(): Data | null {
+function stored(): LibraryData | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    const parsed = raw ? (JSON.parse(raw) as Partial<Data> | null) : null
+    const parsed = raw ? (JSON.parse(raw) as Partial<LibraryData> | null) : null
     // Libraries saved before borrowing and reading status existed have neither yet.
     if (parsed && Array.isArray(parsed.books) && Array.isArray(parsed.loans)) {
       return {
         ...parsed,
         books: parsed.books.map((b) => ({ ...b, readingStatus: b.readingStatus ?? null })),
         borrowings: Array.isArray(parsed.borrowings) ? parsed.borrowings : [],
-      } as Data
+      } as LibraryData
     }
   } catch {
     // Storage unavailable or corrupted.
@@ -96,7 +94,7 @@ function stored(): Data | null {
   return null
 }
 
-function read(): Data {
+function read(): LibraryData {
   const existing = stored()
   if (existing) return existing
   const data = sampleData()
@@ -105,7 +103,7 @@ function read(): Data {
 }
 
 /** Returns false if the data couldn't be stored. */
-function write(data: Data): boolean {
+function write(data: LibraryData): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
     return true
@@ -129,7 +127,7 @@ export function demoStore(): LibraryStore {
   let savedToStorage = true
   // Another tab may have saved since we last looked; start each change from the stored copy so it isn't overwritten.
   const latest = () => (savedToStorage ? (data = stored() ?? data) : data)
-  const save = (next: Data) => {
+  const save = (next: LibraryData) => {
     data = next
     savedToStorage = write(data)
   }

@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
 import BookCover from '../components/BookCover'
 import Panel from '../components/Panel'
-import { daysBetween, formatDate, plural, today } from '../lib/dates'
+import { daysBetween, formatDate, today } from '../lib/dates'
 import { groupByName, isOverdue } from '../lib/loans'
 import type { Book, Loan } from '../lib/types'
+import { cardFile, plural } from '../lib/words'
 import { useLibrary } from '../state/LibraryContext'
 
 const tones = ['pink', 'mint', 'lilac', 'yellow', 'sky'] as const
@@ -41,7 +42,7 @@ export default function Loans() {
       <section className="hero" aria-labelledby="loans-title">
         <h1 id="loans-title">Who has what</h1>
         <p className="hero-sub">
-          {open.length === 0 ? 'Every book is home on the shelf.' : `${plural(open.length, 'book')} out with ${people.length} ${people.length === 1 ? 'person' : 'people'}.`}
+          {open.length === 0 ? 'Every book is home on the shelf.' : `${plural(open.length, 'book')} out with ${plural(people.length, 'person', 'people')}.`}
         </p>
       </section>
 
@@ -54,7 +55,7 @@ export default function Loans() {
         <ul className="borrower-grid">
           {people.map((person, i) => (
             <li key={person.name}>
-              <Panel title={`${person.name.toLowerCase().replace(/\s+/g, '_')}.card`} tone={person.overdue ? 'pink' : tones[i % tones.length]}>
+              <Panel title={cardFile(person.name)} tone={person.overdue ? 'pink' : tones[i % tones.length]}>
                 <h2 className="borrower-name">{person.name}</h2>
                 {person.contact && <p className="borrower-contact">{person.contact}</p>}
                 <ul className="borrower-books">

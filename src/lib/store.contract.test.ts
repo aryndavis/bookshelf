@@ -5,8 +5,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeSupabase } from '../test/fakeSupabase'
 import { MemoryStorage } from '../test/memoryStorage'
-import { DUPLICATE_BOOK, isbn13, matchKey } from './books'
-import { STORAGE_KEY, demoStore } from './demoStore'
+import { DUPLICATE_BOOK, matchKey } from './books'
+import { STORAGE_KEY, demoStore, resetDemo } from './demoStore'
+import { isbn13 } from './isbn'
 import { publicViewMissing, supabaseStore } from './supabase'
 import type { BookInput, BorrowingInput, LibraryStore } from './types'
 
@@ -108,6 +109,22 @@ describe.each(implementations)('%s', (_name, makeStore) => {
     expect((await store.load()).books[0].title).toBe('Matilda (anniversary edition)')
   })
 
+  it('changes only the book, loan or borrowed book it was asked to', async () => {
+    const [matilda, bfg] = [await store.addBook(bookInput()), await store.addBook(bookInput({ isbn: null, title: 'The BFG' }))]
+    const [first, second] = [await store.checkOut(matilda.id, loanInput), await store.checkOut(bfg.id, loanInput)]
+    const [piranesi, kindred] = [await store.addBorrowing(borrowingInput()), await store.addBorrowing(borrowingInput({ title: 'Kindred' }))]
+
+    const edited = await store.updateBook(matilda.id, bookInput({ notes: 'signed' }))
+    const returned = await store.returnLoan(first.id, '2026-10-25')
+    const givenBack = await store.giveBack(piranesi.id, '2026-11-01')
+
+    const data = await store.load()
+    const byId = <T extends { id: string }>(list: T[]) => new Map(list.map((x) => [x.id, x]))
+    expect(byId(data.books)).toEqual(byId([edited, bfg]))
+    expect(byId(data.loans)).toEqual(byId([returned, second]))
+    expect(byId(data.borrowings)).toEqual(byId([givenBack, kindred]))
+  })
+
   it('refuses the same book twice: the same ISBN in either form, or the same title and author', async () => {
     await store.addBook(bookInput())
     await expect(store.addBook(bookInput({ isbn: '0142410373', title: 'Matilda (paperback)' }))).rejects.toThrow(DUPLICATE_BOOK)
@@ -190,18 +207,45 @@ describe.each(implementations)('%s', (_name, makeStore) => {
     const borrowing = await store.addBorrowing(borrowingInput())
     expect(await store.giveBack(borrowing.id, '2026-11-01')).toMatchObject({ id: borrowing.id, returnedOn: '2026-11-01' })
     await expect(store.giveBack(borrowing.id, '2026-11-05')).rejects.toThrow('That book was already given back.')
-    expect((await store.load()).borrowings?.[0].returnedOn).toBe('2026-11-01')
+    expect((await store.load()).borrowings[0].returnedOn).toBe('2026-11-01')
   })
 
   it('removes a borrowed book added by mistake, and only that one', async () => {
     const keep = await store.addBorrowing(borrowingInput({ title: 'Kindred', lender: 'Maya' }))
     const mistake = await store.addBorrowing(borrowingInput())
     await store.deleteBorrowing(mistake.id)
-    expect((await store.load()).borrowings?.map((b) => b.id)).toEqual([keep.id])
+    expect((await store.load()).borrowings.map((b) => b.id)).toEqual([keep.id])
   })
 })
 
 describe('Supabase store: beyond the shared contract', () => {
+  it('loads the newest books, loans and borrowed books first', async () => {
+    const db = libraryDatabase()
+    db.tables.set('books', [{ id: 'old', created_at: '2026-01-01' }, { id: 'new', created_at: '2026-03-01' }, { id: 'mid', created_at: '2026-02-01' }])
+    db.tables.set('loans', [{ id: 'old', loaned_on: '2026-01-01' }, { id: 'new', loaned_on: '2026-03-01' }])
+    db.tables.set('borrowings', [{ id: 'old', borrowed_on: '2026-01-01' }, { id: 'new', borrowed_on: '2026-03-01' }])
+    const { books, loans, borrowings } = await supabaseStore(db.client).load()
+    expect(books.map((b) => b.id)).toEqual(['new', 'mid', 'old'])
+    expect(loans.map((l) => l.id)).toEqual(['new', 'old'])
+    expect(borrowings.map((b) => b.id)).toEqual(['new', 'old'])
+  })
+
+  it('reports a failed change instead of pretending it worked', async () => {
+    const db = libraryDatabase()
+    const store = supabaseStore(db.client)
+    const failure = { message: 'permission denied' }
+    db.failNext('books', 'delete', failure)
+    await expect(store.deleteBook('b1')).rejects.toThrow('permission denied')
+    db.failNext('loans', 'update', failure)
+    await expect(store.returnLoan('l1', '2026-10-25')).rejects.toThrow('permission denied')
+    db.failNext('borrowings', 'insert', failure)
+    await expect(store.addBorrowing(borrowingInput())).rejects.toThrow('permission denied')
+    db.failNext('borrowings', 'update', failure)
+    await expect(store.giveBack('x1', '2026-10-25')).rejects.toThrow('permission denied')
+    db.failNext('borrowings', 'delete', failure)
+    await expect(store.deleteBorrowing('x1')).rejects.toThrow('permission denied')
+  })
+
   // The fake caps every answer at `maxRows` (1,000 by default, like Supabase), so these fail if the store stops paging.
   it.each([
     ['the default 1,000-row limit', undefined],
@@ -284,12 +328,40 @@ describe('publicViewMissing (a visitor is asked to sign in only when there is no
   })
 })
 
+describe('demo store: beyond the shared contract', () => {
+  it('refuses changes to a book, loan or borrowed book that isn’t there', async () => {
+    const store = demoStore()
+    await expect(store.updateBook('gone', bookInput({ title: 'New' }))).rejects.toThrow('Book not found.')
+    await expect(store.checkOut('gone', loanInput)).rejects.toThrow('Book not found.')
+    await expect(store.returnLoan('gone', '2026-10-25')).rejects.toThrow('Loan not found.')
+    await expect(store.giveBack('gone', '2026-10-25')).rejects.toThrow('Borrowed book not found.')
+  })
+
+  it('keeps the same sample books on the next visit, until it’s reset', async () => {
+    const first = await demoStore().load()
+    expect(await demoStore().load()).toEqual(first)
+    await demoStore().deleteBook(first.books[0].id)
+    expect((await demoStore().load()).books).toHaveLength(5)
+    resetDemo()
+    expect((await demoStore().load()).books).toHaveLength(6)
+  })
+
+  it('makes ids without crypto.randomUUID, which browsers leave out over plain HTTP', async () => {
+    const { getRandomValues } = crypto
+    vi.stubGlobal('crypto', { getRandomValues: getRandomValues.bind(crypto) })
+    const store = demoStore()
+    const ids = [await store.addBorrowing(borrowingInput()), await store.addBorrowing(borrowingInput())].map((b) => b.id)
+    for (const id of ids) expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+    expect(ids[0]).not.toBe(ids[1])
+  })
+})
+
 describe('demo store: when browser storage misbehaves', () => {
   it('starts with sample books when nothing is saved yet', async () => {
     const { books, loans, borrowings } = await demoStore().load()
     expect(books).toHaveLength(6)
     expect(loans.length).toBeGreaterThan(0)
-    expect(borrowings?.length).toBeGreaterThan(0)
+    expect(borrowings.length).toBeGreaterThan(0)
   })
 
   it('keeps a library saved before borrowing existed, with no borrowings yet', async () => {

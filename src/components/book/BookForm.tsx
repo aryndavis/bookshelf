@@ -3,9 +3,10 @@ import { Link, useNavigate } from 'react-router-dom'
 import { blank, mergeLookup, parseDraft, toDraft, withDetails, type Draft } from '../../lib/bookDraft'
 import { findDuplicate, pick } from '../../lib/books'
 import { today } from '../../lib/dates'
-import { lookupIsbn, normalizeIsbn, type LookupResult } from '../../lib/openLibrary'
+import { normalizeIsbn } from '../../lib/isbn'
+import { lookupIsbn, type LookupResult } from '../../lib/openLibrary'
 import { READING_LABELS } from '../../lib/reading'
-import { COVER_COLORS, COVER_PATTERNS, READING_STATUSES, type Book, type CoverColor, type CoverPattern, type ReadingStatus } from '../../lib/types'
+import { COVER_COLORS, COVER_PATTERNS, READING_STATUSES, type Book, type ReadingStatus } from '../../lib/types'
 import { useLibrary } from '../../state/LibraryContext'
 import BookCover, { PALETTE } from '../BookCover'
 import FormError from '../FormError'
@@ -232,7 +233,7 @@ export default function BookForm({ existing }: { existing?: Book }) {
             <Panel title="3_decorate.paint" tone="pink">
               <fieldset className="swatches">
                 <legend>Cover color</legend>
-                {COVER_COLORS.map((color: CoverColor) => (
+                {COVER_COLORS.map((color) => (
                   <label key={color} className="swatch" title={color}>
                     <input type="radio" name="color" value={color} checked={draft.coverColor === color} onChange={() => set('coverColor', color)} />
                     <span style={{ background: PALETTE[color][0] }} />
@@ -242,7 +243,7 @@ export default function BookForm({ existing }: { existing?: Book }) {
               </fieldset>
               <fieldset className="patterns">
                 <legend>Pattern</legend>
-                {COVER_PATTERNS.map((pattern: CoverPattern) => (
+                {COVER_PATTERNS.map((pattern) => (
                   <label key={pattern} className="pattern-option">
                     <input type="radio" name="pattern" value={pattern} checked={draft.coverPattern === pattern} onChange={() => set('coverPattern', pattern)} />
                     <BookCover title={draft.title || '?'} genre={draft.genre} color={draft.coverColor} pattern={pattern} size={36} />

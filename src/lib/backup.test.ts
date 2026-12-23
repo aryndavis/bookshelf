@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { catalogCsv } from './backup'
-import type { Book, Loan } from './types'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { catalogCsv, downloadCsv, downloadJson } from './backup'
+import type { Book, Borrowing, Loan } from './types'
 
 const book = (patch: Partial<Book>): Book => ({
   id: 'b1',
@@ -54,5 +54,51 @@ describe('catalogCsv', () => {
     const [, out, back] = rows(catalogCsv([book({}), book({ id: 'b2', title: 'Survivor' })], loans))
     expect(out).toContain('"Sam","2026-10-02","2026-10-23"')
     expect(back).not.toContain('Priya')
+  })
+})
+
+describe('downloads', () => {
+  const saved: { name: string; blob: Blob }[] = []
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 11, 17, 10))
+    saved.length = 0
+    let blob: Blob
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((file) => {
+      blob = file as Blob
+      return 'blob:library'
+    })
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    const link = { href: '', download: '', click: () => saved.push({ name: link.download, blob }) }
+    vi.stubGlobal('document', { createElement: () => link })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('saves the full backup as dated JSON with every book, loan and borrowed book', async () => {
+    const books = [book({})]
+    const loans = [{ id: 'l1', bookId: 'b1' } as Loan]
+    const borrowings = [{ id: 'x1', title: 'Kindred' } as Borrowing]
+    downloadJson(books, loans, borrowings)
+    expect(saved.map((file) => [file.name, file.blob.type])).toEqual([['library-backup-2026-12-17.json', 'application/json']])
+    expect(JSON.parse(await saved[0].blob.text())).toEqual({ exportedAt: new Date().toISOString(), books, loans, borrowings })
+  })
+
+  it('saves the catalog as a dated spreadsheet', async () => {
+    downloadCsv([book({})], [])
+    expect(saved.map((file) => [file.name, file.blob.type])).toEqual([['library-catalog-2026-12-17.csv', 'text/csv;charset=utf-8']])
+    // Blob.text() drops the byte-order mark, so compare without it.
+    expect(await saved[0].blob.text()).toBe(catalogCsv([book({})], []).slice(1))
+  })
+
+  it('frees the file from memory once the download has started', () => {
+    downloadCsv([], [])
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1000)
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:library')
   })
 })

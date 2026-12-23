@@ -5,10 +5,11 @@ import BookCover from '../components/BookCover'
 import GenreKey from '../components/GenreKey'
 import { config } from '../config'
 import { newArrivals } from '../lib/books'
-import { addDays, plural, today } from '../lib/dates'
+import { addDays, today } from '../lib/dates'
 import { isOverdue } from '../lib/loans'
 import { READING_LABELS } from '../lib/reading'
 import type { Book } from '../lib/types'
+import { plural } from '../lib/words'
 import { useLibrary } from '../state/LibraryContext'
 
 const FILTERS = { all: 'All books', shelf: 'On the shelf', out: 'Checked out', overdue: 'Overdue' } as const
@@ -100,7 +101,7 @@ export default function Catalog() {
             <strong>{books.length - activeLoans.size}</strong> on the shelf
           </li>
           <li>
-            <strong>{activeLoans.size}</strong> on loan{canEdit && borrowers > 0 && ` to ${borrowers} ${borrowers === 1 ? 'person' : 'people'}`}
+            <strong>{activeLoans.size}</strong> on loan{canEdit && borrowers > 0 && ` to ${plural(borrowers, 'person', 'people')}`}
           </li>
           <li className={overdueCount ? 'alert' : ''}>
             <strong>{overdueCount}</strong> overdue

@@ -1,8 +1,5 @@
-/** Strip spaces and dashes; returns a valid ISBN-10/13 or null. */
-export function normalizeIsbn(raw: string): string | null {
-  const isbn = raw.replace(/[\s-]/g, '').toUpperCase()
-  return /^\d{9}[\dX]$|^\d{13}$/.test(isbn) ? isbn : null
-}
+// Looking books up on Open Library (openlibrary.org), and filling in a book's blanks from what it finds.
+import { genreFrom } from './genres'
 
 export interface LookupResult {
   title: string
@@ -11,63 +8,6 @@ export interface LookupResult {
   genre: string
   year: number | null
   pages: number | null
-}
-
-// Plain genres and the subjects that point to them, most specific first. Open Library's subjects are a
-// mix of library headings, bookstore categories and tags, so these match loosely.
-// An optional third pattern rules a subject out ("political science" isn't Science). Kept as separate
-// patterns, not a lookbehind, which Safari before 16.4 can't parse.
-const GENRES: [string, RegExp, RegExp?][] = [
-  ['Graphic Novel', /graphic novel|comic/],
-  ['Poetry', /poetry|poems/],
-  ['Children’s', /juvenile|children['’]s (fiction|stories|books|literature)/],
-  ['Young Adult', /young adult/],
-  ['Science Fiction', /science fiction|sci-fi/],
-  ['Fantasy', /fantasy/],
-  ['Horror', /horror/],
-  ['Mystery', /mystery|detective/],
-  ['Thriller', /thriller|suspense/],
-  ['Romance', /romance(?! languages)|love stories/],
-  ['Historical Fiction', /historical fiction|fiction, historical/],
-  ['Memoir', /memoir|autobiograph/],
-  ['Biography', /biograph/],
-  ['Cooking', /cooking|cookery|recipes/],
-  ['Wine', /\bwine/],
-  ['Education', /education|teaching/],
-  ['Self-Help', /self-help|self-actualization/],
-  ['Nature', /^nature\b|natural history|ecology|botany|^plants\b/],
-  ['Technology', /artificial intelligence|computer|technology/],
-  ['Politics', /politic/],
-  ['Science', /\bscience\b|physics|biology|astronomy|chemistry/, /(social|political) science/],
-  ['Psychology', /psychology/],
-  ['Philosophy', /philosophy/],
-  ['Business', /business|economics|^management\b/],
-  ['History', /\bhistory\b/],
-  ['Art', /\bart\b|photography/],
-  ['Travel', /^travel\b|travel writing|description and travel/],
-  ['Classic', /\bclassics?\b/],
-]
-const GENERAL: [string, RegExp, RegExp?][] = [
-  ['Nonfiction', /nonfiction|non-fiction/],
-  ['Fiction', /fiction|novel/],
-]
-
-const firstMatch = (subjects: string[], genres: [string, RegExp, RegExp?][]) => {
-  for (const subject of subjects) {
-    const found = genres.find(([, pattern, not]) => pattern.test(subject) && !not?.test(subject))
-    if (found) return found[0]
-  }
-  return ''
-}
-
-/**
- * A plain genre from Open Library's subjects: an explicit "genre:" tag if there is one, else the first subject
- * (they're roughly in order of relevance) naming a specific genre, and only then plain fiction or nonfiction.
- */
-export function genreFrom(subjects: string[]): string {
-  const lower = subjects.map((s) => s.toLowerCase())
-  const tagged = lower.filter((s) => s.startsWith('genre:')).map((s) => s.slice('genre:'.length))
-  return firstMatch(tagged, GENRES) || firstMatch(lower, GENRES) || firstMatch(lower, GENERAL)
 }
 
 // Letters and digits only, without accents: "Les Misérables!" → "les miserables".
