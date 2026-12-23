@@ -57,6 +57,8 @@ export default function BookPage() {
     ['Pages', book.pages],
     ['ISBN', book.isbn],
     ['In the library since', formatDate(book.acquiredOn)],
+    ['Started reading', book.startedOn && formatDate(book.startedOn)],
+    ['Finished', book.finishedOn && formatDate(book.finishedOn)],
   ]
 
   return (

@@ -11,6 +11,11 @@ export interface Change {
 export const CHANGES: Change[] = [
   {
     date: '2026-12-23',
+    title: 'Started and finished dates',
+    body: 'Each book can now keep the dates I started and finished reading it. They’re optional, and when I fill them in, they show on the book’s page.',
+  },
+  {
+    date: '2026-12-23',
     title: 'Cynthia’s Library',
     body: 'The library has a neighbor. Cynthia has her own shelf at library.arynlynn.com/cynthia, with her own books and loans, and you can browse it the same way you browse mine.',
   },

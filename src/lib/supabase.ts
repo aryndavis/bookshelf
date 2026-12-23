@@ -23,6 +23,8 @@ type BookRow = {
   cover_color: Book['coverColor']
   cover_pattern: Book['coverPattern']
   reading_status: Book['readingStatus']
+  started_on: string | null
+  finished_on: string | null
   notes: string
   acquired_on: string
   created_at: string
@@ -54,7 +56,7 @@ type BorrowingRow = {
   created_at: string
 }
 
-const bookColumns = 'id,title,author,isbn,genre,year,pages,cover_color,cover_pattern,reading_status,notes,acquired_on,created_at'
+const bookColumns = 'id,title,author,isbn,genre,year,pages,cover_color,cover_pattern,reading_status,started_on,finished_on,notes,acquired_on,created_at'
 const loanColumns = 'id,book_id,borrower,contact,loaned_on,due_on,returned_on,notes,created_at'
 const borrowingColumns = 'id,title,author,lender,borrowed_on,due_on,returned_on,cover_color,cover_pattern,notes,created_at'
 
@@ -69,6 +71,8 @@ const fromBookRow = (r: BookRow): Book => ({
   coverColor: r.cover_color,
   coverPattern: r.cover_pattern,
   readingStatus: r.reading_status,
+  startedOn: r.started_on,
+  finishedOn: r.finished_on,
   notes: r.notes,
   acquiredOn: r.acquired_on,
   createdAt: r.created_at,
@@ -84,6 +88,8 @@ const toBookRow = (b: BookInput) => ({
   cover_color: b.coverColor,
   cover_pattern: b.coverPattern,
   reading_status: b.readingStatus,
+  started_on: b.startedOn,
+  finished_on: b.finishedOn,
   notes: b.notes,
   acquired_on: b.acquiredOn,
 })

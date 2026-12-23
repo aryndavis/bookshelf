@@ -16,12 +16,21 @@ export const blank = (): BookInput => ({
   coverColor: pick(COVER_COLORS),
   coverPattern: pick(COVER_PATTERNS),
   readingStatus: 'to-read',
+  startedOn: null,
+  finishedOn: null,
   notes: '',
   acquiredOn: today(),
 })
 
 // Form fields are strings while editing; they become numbers/nulls on save.
-export type Draft = Omit<BookInput, 'isbn' | 'year' | 'pages'> & { isbn: string; year: string; pages: string }
+export type Draft = Omit<BookInput, 'isbn' | 'year' | 'pages' | 'startedOn' | 'finishedOn'> & {
+  isbn: string
+  year: string
+  pages: string
+  /** '' when not set. */
+  startedOn: string
+  finishedOn: string
+}
 
 export const toDraft = (b: BookInput): Draft => ({
   title: b.title,
@@ -35,6 +44,8 @@ export const toDraft = (b: BookInput): Draft => ({
   isbn: b.isbn ?? '',
   year: b.year?.toString() ?? '',
   pages: b.pages?.toString() ?? '',
+  startedOn: b.startedOn ?? '',
+  finishedOn: b.finishedOn ?? '',
 })
 
 /** Checks a draft and turns it into a book to save, or returns what to fix. */
@@ -49,7 +60,11 @@ export function parseDraft(d: Draft): BookInput | string {
   // The form is noValidate, so the date input's max isn't enforced by the browser.
   if (!d.acquiredOn) return 'When did it join the library?'
   if (d.acquiredOn > today()) return 'The date it joined the library can’t be in the future.'
-  return { ...d, title: d.title.trim(), author: d.author.trim(), genre: d.genre.trim(), notes: d.notes.trim(), isbn, year, pages }
+  const startedOn = d.startedOn || null
+  const finishedOn = d.finishedOn || null
+  if ((startedOn && startedOn > today()) || (finishedOn && finishedOn > today())) return 'Reading dates can’t be in the future.'
+  if (startedOn && finishedOn && finishedOn < startedOn) return 'The finish date can’t be before the start date.'
+  return { ...d, title: d.title.trim(), author: d.author.trim(), genre: d.genre.trim(), notes: d.notes.trim(), isbn, year, pages, startedOn, finishedOn }
 }
 
 /**

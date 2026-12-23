@@ -13,6 +13,8 @@ const book = (patch: Partial<Book>): Book => ({
   coverColor: 'pink',
   coverPattern: 'hearts',
   readingStatus: 'read',
+  startedOn: null,
+  finishedOn: null,
   notes: '',
   acquiredOn: '2026-10-01',
   createdAt: '2026-10-01',
@@ -25,7 +27,7 @@ describe('catalogCsv', () => {
   it('starts with a UTF-8 byte-order mark and a header row', () => {
     const csv = catalogCsv([], [])
     expect(csv.startsWith('﻿')).toBe(true)
-    expect(rows(csv)[0]).toBe('"Title","Author","ISBN","Genre","Year","Pages","Reading status","Acquired","Checked out to","Out since","Due","Notes"')
+    expect(rows(csv)[0]).toBe('"Title","Author","ISBN","Genre","Year","Pages","Reading status","Started","Finished","Acquired","Checked out to","Out since","Due","Notes"')
   })
 
   it('quotes cells and escapes quotes', () => {
@@ -42,8 +44,13 @@ describe('catalogCsv', () => {
 
   it('writes the reading status in words, and leaves it blank when not set', () => {
     const [, read, unset] = rows(catalogCsv([book({}), book({ id: 'b2', readingStatus: null })], []))
-    expect(read).toContain('"1988","","Read","2026-10-01"')
-    expect(unset).toContain('"1988","","","2026-10-01"')
+    expect(read).toContain('"1988","","Read","","","2026-10-01"')
+    expect(unset).toContain('"1988","","","","","2026-10-01"')
+  })
+
+  it('writes the reading dates when they’re set', () => {
+    const [, row] = rows(catalogCsv([book({ startedOn: '2026-10-05', finishedOn: '2026-10-12' })], []))
+    expect(row).toContain('"Read","2026-10-05","2026-10-12","2026-10-01"')
   })
 
   it('shows who has a book only for open loans', () => {

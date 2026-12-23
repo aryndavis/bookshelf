@@ -28,6 +28,8 @@ function sampleData(): LibraryData {
     coverColor,
     coverPattern,
     readingStatus,
+    startedOn: null,
+    finishedOn: null,
     notes: '',
     acquiredOn: addDays(t, -daysAgo),
     createdAt: new Date(Date.now() - daysAgo * 86_400_000).toISOString(),
@@ -84,7 +86,7 @@ function stored(): LibraryData | null {
     if (parsed && Array.isArray(parsed.books) && Array.isArray(parsed.loans)) {
       return {
         ...parsed,
-        books: parsed.books.map((b) => ({ ...b, readingStatus: b.readingStatus ?? null })),
+        books: parsed.books.map((b) => ({ ...b, readingStatus: b.readingStatus ?? null, startedOn: b.startedOn ?? null, finishedOn: b.finishedOn ?? null })),
         borrowings: Array.isArray(parsed.borrowings) ? parsed.borrowings : [],
       } as LibraryData
     }
