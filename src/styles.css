@@ -319,7 +319,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 10px;
   color: var(--ink);
-  font: 600 1.5rem/1 var(--pixel);
+  font: 600 1.9rem/1 var(--pixel);
   text-decoration: none;
 }
 
@@ -426,6 +426,32 @@ textarea:focus-visible {
 .stats li.alert {
   background: #ffe3ea;
   color: var(--stamp-red);
+}
+
+/* The link under the library's name in the header, to the list of every library. */
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.other-libraries-link {
+  margin-left: 72px; /* indented under the name, past the little book */
+  color: inherit;
+  font: 500 15px/1 var(--pixel);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* On phones the bigger name would push "Librarian sign in" onto its own line. */
+@media (max-width: 520px) {
+  .logo {
+    font-size: 1.5rem;
+  }
+  .other-libraries-link {
+    margin-left: 64px;
+    font-size: 13px;
+  }
 }
 
 /* ---------- New arrivals shelf ---------- */
@@ -1537,4 +1563,33 @@ legend {
   margin: 0 0 4px;
   font: 1.25rem var(--terminal);
   color: var(--pink-deep);
+}
+
+/* ---------- All libraries ---------- */
+
+.library-directory {
+  max-width: 560px;
+}
+.library-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.library-list a {
+  color: inherit;
+  font: 600 1.15rem var(--pixel);
+  text-underline-offset: 4px;
+}
+.here-tag {
+  padding: 3px 8px;
+  border: 2px dashed var(--ink);
+  font: 1rem/1 var(--terminal);
 }

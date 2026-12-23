@@ -11,7 +11,7 @@ describe('libraryHandle', () => {
   })
 
   it('leaves the site owner’s pages at the root alone', () => {
-    for (const path of ['/', '', '/add', '/book/123', '/loans', '/borrowing', '/backup', '/changelog', '/signin', '/assets/index.js']) {
+    for (const path of ['/', '', '/add', '/book/123', '/loans', '/borrowing', '/backup', '/changelog', '/signin', '/libraries', '/assets/index.js']) {
       expect(libraryHandle(path)).toBeNull()
     }
   })
@@ -24,7 +24,7 @@ describe('libraryHandle', () => {
   })
 
   it('reserves the same paths as the database', () => {
-    const sql = readFileSync(new URL('../../supabase/update-2026-12-libraries.sql', import.meta.url), 'utf8')
+    const sql = readFileSync(new URL('../../supabase/update-2026-12-library-list.sql', import.meta.url), 'utf8')
     const list = sql.match(/handle not in \(([^)]*)\)/)![1]
     expect(list.match(/'([^']+)'/g)!.map((word) => word.slice(1, -1))).toEqual(RESERVED)
   })

@@ -90,8 +90,9 @@ Without Supabase settings the app runs in **demo mode**: sample books, saved onl
 7. **SQL Editor → New query:** paste in [`supabase/update-2026-12.sql`](supabase/update-2026-12.sql) and run it. It stops the same book from being added twice (the same ISBN, or the same title and author). The app already checks before saving; this makes the database refuse duplicates too. If the library already has a book twice, it lists them and stops, so you can delete the extra copies first.
 8. **SQL Editor → New query:** paste in [`supabase/update-2026-12-libraries.sql`](supabase/update-2026-12-libraries.sql) and run it. It lets the site hold more than one library (see [Adding a library](#adding-a-library)) and makes yours the one at the root address. Run it before deploying this version: until it's run, the app shows only your library.
 9. **SQL Editor → New query:** paste in [`supabase/update-2026-12-reading-dates.sql`](supabase/update-2026-12-reading-dates.sql) and run it. It adds the optional started and finished dates. Run it before deploying this version, because the app asks for those dates when it loads the library.
-10. Copy `.env.example` to `.env.local` and fill in the **Project URL** and the **publishable key**. `.env.local` is gitignored.
-11. **GitHub → Settings → Secrets and variables → Actions:** add the same two values as `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Free Supabase projects pause after a week without activity, so [a scheduled workflow](.github/workflows/supabase-keepalive.yml) reads one row of public data twice a week to keep the project awake.
+10. **SQL Editor → New query:** paste in [`supabase/update-2026-12-library-list.sql`](supabase/update-2026-12-library-list.sql) and run it. It powers the **All libraries** page and reserves `libraries` so no one can take it as a handle. Until it's run, that page says there are no libraries to list.
+11. Copy `.env.example` to `.env.local` and fill in the **Project URL** and the **publishable key**. `.env.local` is gitignored.
+12. **GitHub → Settings → Secrets and variables → Actions:** add the same two values as `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Free Supabase projects pause after a week without activity, so [a scheduled workflow](.github/workflows/supabase-keepalive.yml) reads one row of public data twice a week to keep the project awake.
 
 The publishable key is meant to be public; the database rules protect your data. **Never** put the secret / `service_role` key in this app or repo.
 
@@ -115,7 +116,7 @@ To add Cynthia’s library at `library.arynlynn.com/cynthia`:
 
 3. Send her the link and her password. She signs in with **Librarian sign in** on her library’s page.
 
-A handle is 2 to 30 lowercase letters, numbers, or dashes, and can't be one of the app's own pages (`add`, `book`, `loans` and so on). If someone signed in to one library opens another, they see it as a visitor, with a link back to their own.
+A handle is 2 to 30 lowercase letters, numbers, or dashes, and can't be one of the app's own pages (`add`, `book`, `libraries`, `loans`, and so on). The **Browse other libraries** link under each library's name, at the top of every page, opens a list of every library, so visitors can find one without its link. If someone signed in to one library opens another, they see it as a visitor, with a link back to their own.
 
 ## Deploy on Netlify
 
