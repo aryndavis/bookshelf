@@ -206,7 +206,7 @@ export default function BookForm({ existing }: { existing?: Book }) {
                   <input value={draft.pages} inputMode="numeric" maxLength={6} onChange={(e) => set('pages', e.target.value)} />
                 </label>
               </div>
-              {!existing && <p className="hint details-hint">Leave genre, year or pages blank and they’re filled in from Open Library when you save.</p>}
+              {!existing && <p className="hint details-hint">Leave genre, year, or pages blank and they’re filled in from Open Library or Google Books when you save.</p>}
               <label>
                 <span>Reading status</span>
                 <select value={draft.readingStatus ?? ''} onChange={(e) => set('readingStatus', (e.target.value || null) as ReadingStatus | null)}>

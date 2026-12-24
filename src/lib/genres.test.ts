@@ -20,6 +20,16 @@ describe('genreFrom (subject lists as Open Library returns them)', () => {
     ['time management is not Business', ['Time management', 'Self-help techniques'], 'Self-Help'],
     ['classical antiquity is not Classic', ['Classical antiquity', 'History'], 'History'],
     ['a curly apostrophe still counts', ['Children’s fiction'], 'Children’s'],
+    // Google Books categories
+    ['Google’s Biography & Autobiography is Biography', ['Biography & Autobiography'], 'Biography'],
+    ['a memoir is still Memoir', ['Autobiography', 'Memoirs'], 'Memoir'],
+    ['Google’s Young Adult Fiction', ['Young Adult Fiction'], 'Young Adult'],
+    ['writing about a medium is not History', ['Reality television programs', 'History and criticism'], ''],
+    ['history is still History', ['United States', 'History'], 'History'],
+    ['the internet is Technology', ['Internet', 'Moral and ethical aspects'], 'Technology'],
+    ['a memoir in Google’s category style is still Memoir', ['Biography & Autobiography / Personal Memoirs', 'Memoirs'], 'Memoir'],
+    ['technology nonfiction is Technology', ['Technology, nonfiction'], 'Technology'],
+    ['internet slang in a novel is still Fiction', ['Fiction', 'Internet fiction'], 'Fiction'],
   ])('%s', (_case, subjects, genre) => {
     expect(genreFrom(subjects)).toBe(genre)
   })

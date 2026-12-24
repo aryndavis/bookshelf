@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { blank, mergeLookup, parseDraft, toDraft, withDetails, type Draft } from './bookDraft'
 import { today } from './dates'
 
@@ -70,7 +70,12 @@ describe('mergeLookup', () => {
 })
 
 describe('withDetails (filling in a new book’s blanks as it’s saved)', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  // Google Books is tested in googleBooks.test.ts and lookup.test.ts; here it's off, whatever .env.local says.
+  beforeEach(() => vi.stubEnv('VITE_GOOGLE_BOOKS_KEY', ''))
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+  })
 
   const input = { ...blank(), title: 'Matilda', author: 'Roald Dahl', isbn: '9780142410370' }
   const found = { title: 'Matilda', author: 'Roald Dahl', genre: 'Children’s', year: 1988, pages: 240 }
@@ -99,7 +104,16 @@ describe('withDetails (filling in a new book’s blanks as it’s saved)', () =>
   ])('asks Open Library when %s', async (_case, lookedUp) => {
     const fetch = openLibrary(async () => ({ ok: true, json: async () => ({ docs: [{ title: 'Matilda', first_publish_year: 1989, number_of_pages_median: 250 }] }) }))
     expect(await withDetails(input, lookedUp)).toEqual({ ...input, year: 1989, pages: 250 })
+    // The ISBN search, then the other editions for the genre it didn't have.
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('looks up only what the Look up left blank', async () => {
+    const fetch = openLibrary(async () => ({ ok: true, json: async () => ({ docs: [{ title: 'Matilda', subject: ['Juvenile fiction'] }] }) }))
+    expect(await withDetails(input, { isbn: input.isbn, found: { ...found, genre: '' } })).toEqual({ ...input, genre: 'Children’s', year: 1988, pages: 240 })
+    // Not the ISBN again (the Look up just did that), only the other editions.
     expect(fetch).toHaveBeenCalledTimes(1)
+    expect(String((fetch.mock.calls[0] as unknown[])[0])).toContain('fields=title%2Csubject')
   })
 
   it('saves the book as typed when Open Library can’t be reached', async () => {
