@@ -82,11 +82,11 @@ export async function lookupIsbn(isbn: string): Promise<LookupResult | null> {
 /** Fills in a book's blank genre, year and pages from a lookup, keeping anything already there. */
 export function fillBlanks<T extends { genre: string; year: number | null; pages: number | null }>(book: T, found: LookupResult | null): T {
   if (!found) return book
-  return { ...book, genre: book.genre || found.genre, year: book.year ?? found.year, pages: book.pages ?? found.pages }
+  return { ...book, genre: book.genre.trim() || found.genre, year: book.year ?? found.year, pages: book.pages ?? found.pages }
 }
 
 /** True when a lookup could add something: a blank genre, year or pages, and an ISBN or title to search with. */
-export const hasBlanks = (book: { genre: string; year: number | null; pages: number | null }) => !book.genre || book.year === null || book.pages === null
+export const hasBlanks = (book: { genre: string; year: number | null; pages: number | null }) => !book.genre.trim() || book.year === null || book.pages === null
 
 /**
  * Looks a book up by its ISBN, and by title and author if there's no ISBN or Open Library doesn't know it.

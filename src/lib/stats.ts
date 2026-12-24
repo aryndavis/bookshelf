@@ -110,6 +110,6 @@ export function readingSplit(books: readonly Book[]): Record<ReadingStatus | 'un
 
 /** What a book is missing, in words: "genre and page count". */
 export function missingDetails(book: Pick<Book, 'genre' | 'year' | 'pages'>): string {
-  const missing = [!book.genre && 'genre', book.year === null && 'year', book.pages === null && 'page count'].filter(Boolean) as string[]
+  const missing = [!book.genre.trim() && 'genre', book.year === null && 'year', book.pages === null && 'page count'].filter(Boolean) as string[]
   return missing.length < 3 ? missing.join(' and ') : `${missing.slice(0, -1).join(', ')}, and ${missing.at(-1)}`
 }

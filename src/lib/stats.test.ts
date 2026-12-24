@@ -103,5 +103,6 @@ describe('missingDetails', () => {
     expect(missingDetails({ genre: '', year: 2001, pages: null })).toBe('genre and page count')
     expect(missingDetails({ genre: '', year: null, pages: null })).toBe('genre, year, and page count')
     expect(missingDetails({ genre: 'Fantasy', year: 2001, pages: 300 })).toBe('')
+    expect(missingDetails({ genre: '  ', year: 2001, pages: 300 })).toBe('genre')
   })
 })
