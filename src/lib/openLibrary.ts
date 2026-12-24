@@ -53,15 +53,16 @@ export async function lookupBook(query: { isbn: string } | { title: string; auth
     if (query.author) url.searchParams.set('author', query.author)
   }
   url.searchParams.set('fields', 'title,author_name,first_publish_year,number_of_pages_median,subject')
-  url.searchParams.set('limit', '1')
+  // A title search looks past the first result: "Star Wars" finds the whole series, and the book may be third.
+  url.searchParams.set('limit', 'isbn' in query ? '1' : '5')
   const response = await fetch(url, { headers: { Accept: 'application/json' }, referrerPolicy: 'no-referrer', signal })
   if (!response.ok) throw new Error(NO_ANSWER)
   const json = (await response.json()) as {
     docs?: { title?: unknown; author_name?: unknown; first_publish_year?: unknown; number_of_pages_median?: unknown; subject?: unknown }[]
   }
-  const doc = json.docs?.[0]
+  const docs = Array.isArray(json.docs) ? json.docs : []
+  const doc = 'title' in query ? docs.find((d) => typeof d.title === 'string' && sameTitle(query.title, d.title)) : docs[0]
   if (!doc || typeof doc.title !== 'string') return null
-  if ('title' in query && !sameTitle(query.title, doc.title)) return null
   return {
     title: doc.title.slice(0, 300),
     author: Array.isArray(doc.author_name) ? doc.author_name.filter((a) => typeof a === 'string').join(' & ').slice(0, 300) : '',

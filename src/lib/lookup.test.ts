@@ -1,19 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { findDetails, mergeBlanks } from './lookup'
 
-// One fake for both sites: Open Library's ISBN search, its title search (limit 1) and its editions search
-// (limit 5), and Google Books.
+// One fake for both sites: Open Library's ISBN search, its title search, its editions search (which asks only for
+// titles and subjects), and Google Books.
 type Answers = { isbn?: unknown; title?: unknown; editions?: unknown; google?: unknown }
 const sites = (answers: Answers) => {
   const fetch = vi.fn(async (url: URL) => {
     const which =
-      url.hostname === 'www.googleapis.com' ? 'google' : url.searchParams.get('isbn') ? 'isbn' : url.searchParams.get('limit') === '5' ? 'editions' : 'title'
+      url.hostname === 'www.googleapis.com' ? 'google' : url.searchParams.get('isbn') ? 'isbn' : url.searchParams.get('fields') === 'title,subject' ? 'editions' : 'title'
     const answer = answers[which as keyof Answers]
     if (answer instanceof Error) throw answer
     return { ok: true, json: async () => answer ?? {} }
   })
   vi.stubGlobal('fetch', fetch)
-  return { fetch, asked: () => fetch.mock.calls.map(([url]) => (url.hostname === 'www.googleapis.com' ? 'google' : url.searchParams.get('isbn') ? 'isbn' : url.searchParams.get('limit') === '5' ? 'editions' : 'title')) }
+  return { fetch, asked: () => fetch.mock.calls.map(([url]) => (url.hostname === 'www.googleapis.com' ? 'google' : url.searchParams.get('isbn') ? 'isbn' : url.searchParams.get('fields') === 'title,subject' ? 'editions' : 'title')) }
 }
 const book = { isbn: '9781250862945', title: 'True Story', author: 'Danielle J. Lindemann' }
 
@@ -48,7 +48,7 @@ describe('findDetails', () => {
   it('asks for the other editions by main title and first author', async () => {
     const { fetch } = sites({ isbn: { docs: [{ title: 'The Dark Net: Inside the Digital Underworld' }] }, editions: { docs: [{ title: 'The dark net', subject: ['Internet'] }] } })
     expect(await findDetails({ isbn: '9789930678787', title: 'The Dark Net: Inside the Digital Underworld', author: 'Jamie Bartlett & Someone' })).toMatchObject({ genre: 'Technology' })
-    const editions = fetch.mock.calls.map(([url]) => url).find((url) => url.searchParams.get('limit') === '5')
+    const editions = fetch.mock.calls.map(([url]) => url).find((url) => url.searchParams.get('fields') === 'title,subject')
     expect([editions?.searchParams.get('title'), editions?.searchParams.get('author')]).toEqual(['The Dark Net', 'Jamie Bartlett'])
   })
 

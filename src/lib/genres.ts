@@ -16,16 +16,17 @@ const GENRES: [string, RegExp, RegExp?][] = [
   ['Thriller', /thriller|suspense/],
   ['Romance', /romance(?! languages)|love stories/],
   ['Historical Fiction', /historical fiction|fiction, historical/],
-  // Google Books files every life story under "Biography & Autobiography", so that one means Biography.
-  ['Memoir', /memoir|autobiograph/, /biography & autobiography/],
+  // Google Books files every life story under "Biography & Autobiography", so that one means Biography, unless it
+  // names a memoir ("Biography & Autobiography / Personal Memoirs"). A lookahead is fine in old Safari; a lookbehind isn't.
+  ['Memoir', /memoir|autobiograph/, /^biography & autobiography(?!.*memoir)/],
   ['Biography', /biograph/],
   ['Cooking', /cooking|cookery|recipes/],
   ['Wine', /\bwine/],
   ['Education', /education|teaching/],
   ['Self-Help', /self-help|self-actualization/],
   ['Nature', /^nature\b|natural history|ecology|botany|^plants\b/],
-  // "Internet fiction" is a novel, not Technology.
-  ['Technology', /artificial intelligence|computer|technology|^internet\b/, /fiction/],
+  // "Internet fiction" is a novel, not Technology; "Technology, nonfiction" still is.
+  ['Technology', /artificial intelligence|computer|technology|^internet\b/, /\bfiction/],
   ['Politics', /politic/],
   ['Science', /\bscience\b|physics|biology|astronomy|chemistry/, /(social|political) science/],
   ['Psychology', /psychology/],

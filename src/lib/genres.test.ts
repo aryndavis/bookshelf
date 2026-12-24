@@ -27,6 +27,8 @@ describe('genreFrom (subject lists as Open Library returns them)', () => {
     ['writing about a medium is not History', ['Reality television programs', 'History and criticism'], ''],
     ['history is still History', ['United States', 'History'], 'History'],
     ['the internet is Technology', ['Internet', 'Moral and ethical aspects'], 'Technology'],
+    ['a memoir in Google’s category style is still Memoir', ['Biography & Autobiography / Personal Memoirs', 'Memoirs'], 'Memoir'],
+    ['technology nonfiction is Technology', ['Technology, nonfiction'], 'Technology'],
     ['internet slang in a novel is still Fiction', ['Fiction', 'Internet fiction'], 'Fiction'],
   ])('%s', (_case, subjects, genre) => {
     expect(genreFrom(subjects)).toBe(genre)

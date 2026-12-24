@@ -113,7 +113,7 @@ describe('withDetails (filling in a new book’s blanks as it’s saved)', () =>
     expect(await withDetails(input, { isbn: input.isbn, found: { ...found, genre: '' } })).toEqual({ ...input, genre: 'Children’s', year: 1988, pages: 240 })
     // Not the ISBN again (the Look up just did that), only the other editions.
     expect(fetch).toHaveBeenCalledTimes(1)
-    expect(String((fetch.mock.calls[0] as unknown[])[0])).toContain('limit=5')
+    expect(String((fetch.mock.calls[0] as unknown[])[0])).toContain('fields=title%2Csubject')
   })
 
   it('saves the book as typed when Open Library can’t be reached', async () => {

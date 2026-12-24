@@ -76,6 +76,11 @@ describe('lookupBook by title', () => {
     expect(await lookupBook({ title: 'The Dark Net: Inside the Digital Underworld', author: '' })).toBeNull()
   })
 
+  it('finds a book in a series when the main title matches other books first', async () => {
+    respond({ docs: [{ title: 'Star Wars: Dark Force Rising', number_of_pages_median: 400 }, { title: 'Star Wars: Heir to the Empire', number_of_pages_median: 416 }] })
+    expect(await lookupBook({ title: 'Star Wars: Heir to the Empire', author: 'Timothy Zahn' })).toMatchObject({ title: 'Star Wars: Heir to the Empire', pages: 416 })
+  })
+
   it('matches titles with or without accents, and titles in any alphabet', async () => {
     respond({ docs: [{ title: 'Les Misérables' }] })
     expect(await lookupBook({ title: 'Les Miserables', author: '' })).not.toBeNull()
@@ -83,12 +88,14 @@ describe('lookupBook by title', () => {
     expect(await lookupBook({ title: 'Война и мир', author: 'Лев Толстой' })).not.toBeNull()
   })
 
-  it('asks for one match and only the details it uses, without saying which page asked', async () => {
+  it('asks for a few matches by title (one by ISBN) and only the details it uses, without saying which page asked', async () => {
     const fetch = respond({ docs: [] })
     await lookupBook({ title: 'Emma', author: '' })
     const [url, options] = fetch.mock.calls[0] as unknown as [URL, RequestInit]
-    expect(url.href).toBe('https://openlibrary.org/search.json?title=Emma&fields=title%2Cauthor_name%2Cfirst_publish_year%2Cnumber_of_pages_median%2Csubject&limit=1')
+    expect(url.href).toBe('https://openlibrary.org/search.json?title=Emma&fields=title%2Cauthor_name%2Cfirst_publish_year%2Cnumber_of_pages_median%2Csubject&limit=5')
     expect(options).toMatchObject({ headers: { Accept: 'application/json' }, referrerPolicy: 'no-referrer' })
+    await lookupBook({ isbn: '9780141439587' })
+    expect((fetch.mock.calls[1] as unknown as [URL])[0].searchParams.get('limit')).toBe('1')
   })
 
   it('skips a match with no title and authors that aren’t text, and keeps within the database’s lengths', async () => {

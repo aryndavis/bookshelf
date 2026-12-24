@@ -80,7 +80,7 @@ export default function FillDetails() {
       <h2 className="panel-heading">Fill in missing details</h2>
       <p>
         {missing.length === 0
-          ? 'Every book has a genre, year and page count. Nice!'
+          ? 'Every book has a genre, year, and page count. Nice!'
           : `${plural(missing.length, 'book')} ${missing.length === 1 ? 'is' : 'are'} missing a genre, year, or page count. Look ${missing.length === 1 ? 'it' : 'them'} up on Open Library and Google Books and fill in the blanks? Nothing you’ve typed is changed.`}
       </p>
       {progress && (
