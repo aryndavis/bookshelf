@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { toBookInput } from '../../lib/books'
 import { fillBlanks, hasBlanks, lookupDetails } from '../../lib/openLibrary'
+import { missingDetails } from '../../lib/stats'
 import { plural } from '../../lib/words'
 import { useLibrary } from '../../state/LibraryContext'
 import FormError from '../FormError'
@@ -78,7 +80,7 @@ export default function FillDetails() {
       <p>
         {missing.length === 0
           ? 'Every book has a genre, year and page count. Nice!'
-          : `${plural(missing.length, 'book')} ${missing.length === 1 ? 'is' : 'are'} missing a genre, year or page count. Look ${missing.length === 1 ? 'it' : 'them'} up on Open Library and fill in the blanks? Nothing you’ve typed is changed.`}
+          : `${plural(missing.length, 'book')} ${missing.length === 1 ? 'is' : 'are'} missing a genre, year, or page count. Look ${missing.length === 1 ? 'it' : 'them'} up on Open Library and fill in the blanks? Nothing you’ve typed is changed.`}
       </p>
       {progress && (
         <p className="hint" role="status">
@@ -89,6 +91,15 @@ export default function FillDetails() {
         </p>
       )}
       <FormError message={progress?.error ? `Couldn’t save: ${progress.error}` : null} />
+      {missing.length > 0 && !progress?.running && (
+        <ul className="missing-list">
+          {missing.map((book) => (
+            <li key={book.id}>
+              <Link to={`/book/${book.id}/edit`}>{book.title}</Link> <span className="hint">needs a {missingDetails(book)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       {progress?.running ? (
         <button type="button" className="pixel-button secondary" onClick={() => (stopped.current = true)}>
           Stop

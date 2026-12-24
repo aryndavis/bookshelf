@@ -11,6 +11,7 @@ import Changelog from './pages/Changelog'
 import Libraries from './pages/Libraries'
 import Login from './pages/Login'
 import SignIn from './pages/SignIn'
+import Stats from './pages/Stats'
 import { libraryHandle } from './lib/libraryPath'
 import { LibraryProvider, useLibrary } from './state/LibraryContext'
 
@@ -120,6 +121,7 @@ function Gate() {
             </OwnerOnly>
           }
         />
+        <Route path="stats" element={<Stats />} />
         <Route path="changelog" element={<Changelog />} />
         <Route path="libraries" element={<Libraries />} />
         <Route path="signin" element={<SignIn />} />
