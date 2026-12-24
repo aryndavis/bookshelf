@@ -100,6 +100,8 @@ export default function Layout() {
             {showStatsTag(seenStats, today()) && <span className="nav-new">new!</span>}
           </NavLink>
           <NavLink to="/changelog">Changelog</NavLink>
+          {/* Engineering notes are only on the site owner's library. */}
+          {libraryPath === '' && <NavLink to="/notes">Notes</NavLink>}
         </nav>
         {canEdit ? (
           <Link to="/add" className="pixel-button add-button">

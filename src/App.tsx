@@ -11,6 +11,7 @@ import Changelog from './pages/Changelog'
 import Libraries from './pages/Libraries'
 import Login from './pages/Login'
 import SignIn from './pages/SignIn'
+import Notes from './pages/Notes'
 import Stats from './pages/Stats'
 import { libraryHandle } from './lib/libraryPath'
 import { LibraryProvider, useLibrary } from './state/LibraryContext'
@@ -123,6 +124,8 @@ function Gate() {
         />
         <Route path="stats" element={<Stats />} />
         <Route path="changelog" element={<Changelog />} />
+        <Route path="notes" element={<Notes />} />
+        <Route path="notes/:slug" element={<Notes />} />
         <Route path="libraries" element={<Libraries />} />
         <Route path="signin" element={<SignIn />} />
         <Route path="*" element={<NotInCatalog message="This page wandered off the shelf." />} />
