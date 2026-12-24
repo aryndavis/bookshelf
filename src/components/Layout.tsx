@@ -53,6 +53,7 @@ export default function Layout() {
               <NavLink to="/backup">Backup</NavLink>
             </>
           )}
+          <NavLink to="/stats">Stats</NavLink>
           <NavLink to="/changelog">Changelog</NavLink>
         </nav>
         {canEdit ? (

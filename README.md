@@ -7,6 +7,7 @@ A cozy, pixel-art catalog for my physical book collection. It keeps track of eve
 - **Book catalog:** every book as a cute pixel cover with a little icon for its genre, its title and the author's last name, plus search, filters (on the shelf, checked out, overdue) and sorting. Long titles drop the subtitle, wrap to three lines and end with “…”.
 - **Genre key:** the **Genre key** bookmark (with a tassel) beside the “All books” heading opens a key to the icons, with how many of your books are in each genre. A genre that isn't on the list gets the open book.
 - **New arrivals shelf:** the eight newest books added in the last 45 days, plus a quick “add a book you just bought” slot.
+- **Stats:** the **Stats** page adds up the library: every page stacked into one tower (in feet and inches, next to a landmark like a bowling pin or a giraffe), a bar for each genre, the longest, shortest, oldest, and newest books, and how many are read, reading, or to be read. Each stat says how many books it counts, since some may be missing a page count or year. Signed in, the page also lists the books missing details, each linked to its edit page, with the **Fill in missing details** button from the Backup page.
 - **Changelog:** the big changes to the library, newest first, for anyone visiting. New entries go in `src/lib/changelog.ts`.
 - **Scan barcodes:** tap **Scan barcode** on the Add a book page and point your phone at the barcode on the back cover, or tap **Take a photo** to use the phone's own camera, which focuses better up close. The ISBN is read on your phone (nothing is uploaded), checked, and looked up right away. It works in every browser, including Safari on iPhone.
 - **Add books fast:** type an ISBN to fill in the title, author, genre, year and pages from [Open Library](https://openlibrary.org). Then pick a cover color and pattern (or hit **Surprise me**) and watch the preview update. Use **Add & start another** to enter a whole stack.
@@ -32,8 +33,8 @@ Taken in demo mode (sample books) from the production build at 1280×800. Update
 | ![Books I'm borrowing, grouped by who or where they're from](docs/screenshots/borrowing.jpg) | ![Add a book form](docs/screenshots/add-book.jpg) |
 | **Backup** | **Genre key** |
 | ![Backup, export and fill in missing details](docs/screenshots/backup.jpg) | ![The genre key, opened from the bookmark](docs/screenshots/genre-key.jpg) |
-| **Changelog** | |
-| ![The changelog, newest first, one pixel window per change](docs/screenshots/changelog.jpg) | |
+| **Changelog** | **Stats** (from my own library, since the demo books have no page counts) |
+| ![The changelog, newest first, one pixel window per change](docs/screenshots/changelog.jpg) | ![Stats: the page stack, reading split, genre bars, and the shelf of extremes](docs/screenshots/stats.jpg) |
 
 ## Run it
 
@@ -61,6 +62,7 @@ Every pull request runs lint, type-check, tests and a build in GitHub Actions (`
 - **Older saved demo libraries** still load: ones saved before borrowing existed start with an empty borrowing list.
 - **Covers:** fitting titles and author names (subtitles dropped, three lines, a gentle squeeze, then “…”), and which icon each genre gets, including aliases like Sci-Fi and Kids.
 - **Open Library lookup**, including dropped connections, genres picked from real subject lists, title searches that refuse a different book, and filling in only what's blank; ISBNs, dates, overdue loans, and the CSV export (including spreadsheet formula defusing).
+- **Stats** (`src/lib/stats.test.ts`): the page stack and its landmark, heights in feet and inches, genre counts (blank genres get their own row), the extremes skipping books with no page count or year, the reading split, and what each book is missing.
 - **Form drafts** (`src/lib/bookDraft.test.ts`): checking and cleaning up what's typed into the add/edit form, and merging an Open Library match without overwriting anything typed while it ran.
 - **Library state** (`src/state/libraryData.test.ts`): loading and clearing, adds, edits and deletes (a deleted book takes its loans), and which books are checked out.
 
@@ -91,6 +93,7 @@ Without Supabase settings the app runs in **demo mode**: sample books, saved onl
 8. **SQL Editor → New query:** paste in [`supabase/update-2026-12-libraries.sql`](supabase/update-2026-12-libraries.sql) and run it. It lets the site hold more than one library (see [Adding a library](#adding-a-library)) and makes yours the one at the root address. Run it before deploying this version: until it's run, the app shows only your library.
 9. **SQL Editor → New query:** paste in [`supabase/update-2026-12-reading-dates.sql`](supabase/update-2026-12-reading-dates.sql) and run it. It adds the optional started and finished dates. Run it before deploying this version, because the app asks for those dates when it loads the library.
 10. **SQL Editor → New query:** paste in [`supabase/update-2026-12-library-list.sql`](supabase/update-2026-12-library-list.sql) and run it. It powers the **All libraries** page and reserves `libraries` so no one can take it as a handle. Until it's run, that page says there are no libraries to list.
+11. **SQL Editor → New query:** paste in [`supabase/update-2026-12-stats.sql`](supabase/update-2026-12-stats.sql) and run it. It reserves `stats` so no one can take it as a library handle, since `/stats` is now the Stats page. Nothing breaks before it's run, but run it before anyone new signs up.
 11. Copy `.env.example` to `.env.local` and fill in the **Project URL** and the **publishable key**. `.env.local` is gitignored.
 12. **GitHub → Settings → Secrets and variables → Actions:** add the same two values as `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Free Supabase projects pause after a week without activity, so [a scheduled workflow](.github/workflows/supabase-keepalive.yml) reads one row of public data twice a week to keep the project awake.
 

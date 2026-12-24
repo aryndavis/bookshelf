@@ -11,6 +11,11 @@ export interface Change {
 export const CHANGES: Change[] = [
   {
     date: '2026-12-23',
+    title: 'Library stats',
+    body: 'The new Stats page adds up the whole library: how tall every book would be stacked up, which genres I own the most of, the longest, shortest, oldest, and newest books on the shelf, and how much I’ve read. When I’m signed in, it also lists the books still missing a genre, year, or page count, with a button to fill them in from Open Library.',
+  },
+  {
+    date: '2026-12-23',
     title: 'New arrivals in a new library',
     body: 'The New Arrivals shelf now shows up in every library, including one that’s just getting started, with its eight newest books.',
   },

@@ -1644,3 +1644,136 @@ legend {
   border: 2px dashed var(--ink);
   font: 1rem/1 var(--terminal);
 }
+
+/* ---------- Stats ---------- */
+
+.stats-page {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 28px;
+  align-items: start;
+}
+
+.stats-page .extremes-panel,
+.stats-page .stats-fill {
+  grid-column: 1 / -1;
+}
+
+.big-number {
+  margin: 4px 0 8px;
+  font: 600 clamp(2rem, 6vw, 2.8rem) / 1 var(--pixel);
+}
+
+/* The stack: one spine per book, thicker for longer books, in its cover color. */
+.spine-stack {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 2px;
+  margin-top: 14px;
+  padding: 0 12%;
+}
+
+.spine {
+  display: block;
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 rgba(59, 35, 70, 0.25);
+}
+
+.reading-split {
+  margin-bottom: 8px;
+}
+
+.genre-bars {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each bar sits under its genre's name, so it gets the panel's full width. */
+.genre-bars li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 2rem;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+/* The cover and the count sit beside both the name and its bar. */
+.genre-bars li > :first-child,
+.genre-count {
+  grid-row: 1 / 3;
+}
+
+.genre-name small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.genre-track {
+  display: block;
+  grid-column: 2 / 3;
+  grid-row: 2;
+  min-width: 0;
+}
+
+.genre-bar {
+  display: block;
+  height: 14px;
+  border: 2px solid var(--ink);
+  background: var(--lilac);
+}
+
+.genre-count {
+  font: 600 1.1rem var(--pixel);
+  text-align: right;
+}
+
+.extremes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.extremes li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.extreme-label {
+  font: 600 1.1rem var(--pixel);
+}
+
+.extreme-book {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.extreme-title {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.extreme-book:hover .extreme-title,
+.extreme-book:focus-visible .extreme-title {
+  text-decoration: underline;
+}
+
+.missing-list {
+  margin: 0 0 14px;
+  padding-left: 1.1em;
+  line-height: 1.5;
+}
+

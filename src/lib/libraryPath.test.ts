@@ -24,7 +24,7 @@ describe('libraryHandle', () => {
   })
 
   it('reserves the same paths as the database', () => {
-    const sql = readFileSync(new URL('../../supabase/update-2026-12-library-list.sql', import.meta.url), 'utf8')
+    const sql = readFileSync(new URL('../../supabase/update-2026-12-stats.sql', import.meta.url), 'utf8')
     const list = sql.match(/handle not in \(([^)]*)\)/)![1]
     expect(list.match(/'([^']+)'/g)!.map((word) => word.slice(1, -1))).toEqual(RESERVED)
   })

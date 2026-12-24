@@ -137,6 +137,7 @@ describe('fillBlanks', () => {
   it('fills only what is blank, and never changes what was typed', () => {
     expect(fillBlanks({ genre: '', year: null, pages: null }, found)).toEqual({ genre: 'Children’s', year: 1988, pages: 240 })
     expect(fillBlanks({ genre: 'Classic', year: 1990, pages: null }, found)).toEqual({ genre: 'Classic', year: 1990, pages: 240 })
+    expect(fillBlanks({ genre: '  ', year: 1990, pages: 200 }, found)).toEqual({ genre: 'Children’s', year: 1990, pages: 200 })
     expect(fillBlanks({ genre: '', year: null, pages: null }, null)).toEqual({ genre: '', year: null, pages: null })
   })
 
@@ -145,6 +146,8 @@ describe('fillBlanks', () => {
     expect(hasBlanks({ genre: 'Classic', year: 1990, pages: null })).toBe(true)
     expect(hasBlanks({ genre: 'Classic', year: null, pages: 200 })).toBe(true)
     expect(hasBlanks({ genre: '', year: 1990, pages: 200 })).toBe(true)
+    // A genre of only spaces (from an import) is blank too, the same as on the Stats page.
+    expect(hasBlanks({ genre: '  ', year: 1990, pages: 200 })).toBe(true)
   })
 })
 

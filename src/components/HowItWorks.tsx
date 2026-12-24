@@ -26,6 +26,9 @@ export default function HowItWorks({ startOpen }: { startOpen: boolean }) {
             <li>The New arrivals shelf holds the eight newest books from the last 45 days.</li>
             <li>The Genre key bookmark explains the little icons on the covers.</li>
             <li>
+              <Link to="/stats">Stats</Link> adds up the library: total pages, genres, the longest and oldest books, and what’s been read.
+            </li>
+            <li>
               <Link to="/libraries">Browse other libraries</Link> lists every library on the site.
             </li>
           </ul>
