@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import { config } from '../config'
 import { demoStore, STORAGE_KEY } from '../lib/demoStore'
 import { publicViewMissing, supabase, supabaseStore } from '../lib/supabase'
-import type { Book, BookInput, Borrowing, BorrowingInput, LibraryInfo, Loan, LoanInput } from '../lib/types'
+import type { Book, BookInput, Borrowing, BorrowingInput, LibraryInfo, LibraryRequest, Loan, LoanInput } from '../lib/types'
 import { activeLoansFor, emptyLibrary, libraryReducer } from './libraryData'
 import { useAuthSession } from './useAuthSession'
 
@@ -26,6 +26,10 @@ interface LibraryValue {
   libraryPath: string
   /** Every library on the site (undefined in demo mode, where there's only this one). */
   listLibraries?: () => Promise<{ path: string; name: string }[]>
+  /** The waitlist for new libraries (undefined in demo mode). See LibraryStore. */
+  requestLibrary?: (name: string, email: string) => Promise<void>
+  listRequests?: () => Promise<LibraryRequest[]>
+  dismissRequest?: (id: string) => Promise<void>
   error: string | null
   userEmail: string | null
   books: Book[]
@@ -186,6 +190,9 @@ export function LibraryProvider({ handle, children }: { handle: string | null; c
     ownLibraryPath: ownLibrary && ownLibrary.userId === userId ? ownLibrary.path : null,
     libraryPath: handle ?? '',
     listLibraries: store.listLibraries,
+    requestLibrary: store.requestLibrary,
+    listRequests: store.listRequests,
+    dismissRequest: store.dismissRequest,
     error,
     userEmail: session?.user.email ?? null,
     books,

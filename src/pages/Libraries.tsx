@@ -1,6 +1,7 @@
 // Every library on the site, so visitors without someone's link can find it.
 import { useEffect, useState } from 'react'
 import Panel from '../components/Panel'
+import WaitlistForm from '../components/waitlist/WaitlistForm'
 import { useLibrary } from '../state/LibraryContext'
 
 type Entry = { path: string; name: string }
@@ -61,6 +62,7 @@ export default function Libraries() {
           </ul>
         )}
       </Panel>
+      <WaitlistForm />
     </>
   )
 }
