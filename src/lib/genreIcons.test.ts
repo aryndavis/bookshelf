@@ -23,6 +23,13 @@ describe('iconFor', () => {
     ['Drama', 'Drama'],
     ['Plays', 'Drama'],
     ['Theatre', 'Drama'],
+    ['LGBTQ+', 'LGBTQ+'],
+    ['Humor & Satire', 'Humor & Satire'],
+    ['Satire', 'Humor & Satire'],
+    ['Queer fiction', 'LGBTQ+'],
+    ['Literary Fiction', 'Literary Fiction'],
+    ['Western', 'Westerns'],
+    ['English literature', DEFAULT_ICON],
     // Names inherited from Object must not count as aliases
     ['Constructor', DEFAULT_ICON],
     ['toString', DEFAULT_ICON],

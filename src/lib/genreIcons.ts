@@ -58,7 +58,7 @@ const ALIASES = new Map<string, string>([
   ['cookbook', 'Cooking'], ['food', 'Cooking'], ['recipe', 'Cooking'],
   ['autobiography', 'Memoir'], ['non fiction', 'Nonfiction'], ['novel', 'Fiction'], ['self help', 'Self-Help'],
   ['tech', 'Technology'], ['computer', 'Technology'], ['ai', 'Technology'], ['poem', 'Poetry'], ['play', 'Drama'], ['theater', 'Drama'], ['theatre', 'Drama'],
-  ['literary', 'Literary Fiction'], ['literature', 'Literary Fiction'], ['humor', 'Humor & Satire'], ['humour', 'Humor & Satire'], ['satire', 'Humor & Satire'], ['comedy', 'Humor & Satire'],
+  ['literary', 'Literary Fiction'], ['humor', 'Humor & Satire'], ['humour', 'Humor & Satire'], ['satire', 'Humor & Satire'], ['comedy', 'Humor & Satire'],
   ['bildungsroman', 'Coming of Age'], ['lgbt', 'LGBTQ+'], ['lgbtq', 'LGBTQ+'], ['queer', 'LGBTQ+'], ['magic realism', 'Magical Realism'], ['short story', 'Short Stories'],
   ['dystopia', 'Dystopian'], ['western', 'Westerns'], ['war novel', 'War Fiction'], ['military fiction', 'War Fiction'], ['action', 'Adventure'], ['comic', 'Graphic Novel'], ['manga', 'Graphic Novel'],
 ])
@@ -73,6 +73,8 @@ const NAMES = Object.keys(GENRE_ICONS)
   .sort((a, b) => b.length - a.length)
   .map((name) => [simple(name), name] as const)
 const ALIAS_LIST = [...ALIASES].sort((a, b) => b[0].length - a[0].length)
+// Matched inside a genre only after every alias, so "Queer fiction" is LGBTQ+, not plain Fiction.
+const GENERIC = new Set(['Fiction', 'Nonfiction'])
 
 /**
  * Which icon a genre gets: an exact name or common alias, else a listed genre or alias inside it
@@ -85,8 +87,9 @@ export function iconFor(genre: string | undefined): string {
   return (
     NAMES.find(([name]) => name === g)?.[1] ??
     ALIASES.get(g) ??
-    NAMES.find(([name]) => inside(name))?.[1] ??
+    NAMES.find(([name, genre]) => !GENERIC.has(genre) && inside(name))?.[1] ??
     ALIAS_LIST.find(([alias]) => inside(alias))?.[1] ??
+    NAMES.find(([name]) => inside(name))?.[1] ??
     DEFAULT_ICON
   )
 }
