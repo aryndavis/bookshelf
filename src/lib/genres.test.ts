@@ -29,6 +29,11 @@ describe('genreFrom (subject lists as Open Library returns them)', () => {
     ['the internet is Technology', ['Internet', 'Moral and ethical aspects'], 'Technology'],
     ['a memoir in Google’s category style is still Memoir', ['Biography & Autobiography / Personal Memoirs', 'Memoirs'], 'Memoir'],
     ['technology nonfiction is Technology', ['Technology, nonfiction'], 'Technology'],
+    ['Google’s Drama is Drama', ['Drama'], 'Drama'],
+    ['library headings for plays are Drama', ['American drama', 'Gay men', 'AIDS (Disease)'], 'Drama'],
+    ['a collection of plays is Drama', ['Plays'], 'Drama'],
+    ['melodrama is not Drama', ['Melodrama', 'Fiction'], 'Fiction'],
+    ['a novel about the theater is not Drama', ['Theater', 'Fiction'], 'Fiction'],
     ['internet slang in a novel is still Fiction', ['Fiction', 'Internet fiction'], 'Fiction'],
   ])('%s', (_case, subjects, genre) => {
     expect(genreFrom(subjects)).toBe(genre)

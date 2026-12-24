@@ -13,6 +13,7 @@ export const GENRE_ICONS: Record<string, string[]> = {
   Horror: ['.#####.', '#######', '##.#.##', '#######', '#######', '#######', '#.#.#.#'],
   Romance: ['#######', '##...##', '#.#.#.#', '#.###.#', '#..#..#', '#.....#', '#######'],
   'Historical Fiction': ['#######', '.#...#.', '..#.#..', '...#...', '..#.#..', '.#####.', '#######'],
+  Drama: ['.#####.', '#######', '#..#..#', '#######', '#.###.#', '##...##', '.#####.'],
   Poetry: ['......#', '.....##', '....##.', '...##..', '..##...', '.##....', '#......'],
   'Graphic Novel': ['#######', '#.....#', '#.#.#.#', '#.....#', '#######', '.##....', '#......'],
   Memoir: ['..###..', '..###..', '..###..', '.......', '.#####.', '#######', '#######'],
@@ -46,7 +47,7 @@ const ALIASES = new Map<string, string>([
   ['ya', 'Young Adult'], ['sci fi', 'Science Fiction'], ['scifi', 'Science Fiction'], ['sf', 'Science Fiction'],
   ['cookbook', 'Cooking'], ['food', 'Cooking'], ['recipe', 'Cooking'],
   ['autobiography', 'Memoir'], ['non fiction', 'Nonfiction'], ['novel', 'Fiction'], ['self help', 'Self-Help'],
-  ['tech', 'Technology'], ['computer', 'Technology'], ['ai', 'Technology'], ['poem', 'Poetry'], ['comic', 'Graphic Novel'], ['manga', 'Graphic Novel'],
+  ['tech', 'Technology'], ['computer', 'Technology'], ['ai', 'Technology'], ['poem', 'Poetry'], ['play', 'Drama'], ['theater', 'Drama'], ['theatre', 'Drama'], ['comic', 'Graphic Novel'], ['manga', 'Graphic Novel'],
 ])
 
 // Lowercase letters and digits without accents or apostrophes, each word made singular, so "Children's",

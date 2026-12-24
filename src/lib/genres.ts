@@ -7,6 +7,8 @@
 const GENRES: [string, RegExp, RegExp?][] = [
   ['Graphic Novel', /graphic novel|comic/],
   ['Poetry', /poetry|poems/],
+  // Plays: Google Books' "Drama", and library headings like "American drama" or "Plays". Not "melodrama".
+  ['Drama', /\bdrama\b|^plays\b|\bplays$/],
   ['Children’s', /juvenile|children['’]s (fiction|stories|books|literature)/],
   ['Young Adult', /young adult/],
   ['Science Fiction', /science fiction|sci-fi/],
