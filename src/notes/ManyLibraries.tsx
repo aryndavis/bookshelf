@@ -84,19 +84,19 @@ create policy "Owners manage their books" on public.books
       </Section>
 
       <Section id="singleton" title="3. Go public with a one-row table">
+        <Singleton />
         <p>
-          The first big change was making my library public: anyone could browse, and only I could edit. The visitor policy needed to know whose books were
-          public, so I added a table that can only ever hold one row.
+          The first big change made my library public: anyone could browse, and only I could edit. The visitor policy needed to know whose books were
+          public, and the answer lives in a table with room for exactly one row.
         </p>
         <Sql>{`
 create table public.site_owner (
   singleton boolean primary key default true check (singleton),
   user_id uuid not null references auth.users (id) on delete cascade
 );`}</Sql>
-        <Singleton />
         <p>
-          It’s a pattern I like for any setting that should exist exactly once. The visitor policy pointed at it with <code>owner_id = site_owner_id()</code>,
-          and that rule is the one that had to change when a second library arrived.
+          I like this pattern for any setting that should exist once. The visitor policy pointed at it with <code>owner_id = site_owner_id()</code>, and
+          that rule is the one that had to change when a second library arrived.
         </p>
       </Section>
 
@@ -123,18 +123,18 @@ on conflict (owner_id) do nothing;`}</Sql>
       </Section>
 
       <Section id="policy" title="5. Rewrite the public read rule">
-        <p>Visitors went from seeing the site owner’s books to seeing the books of anyone who has a library:</p>
         <Sql>{`
 drop policy if exists "Anyone can view the owner's books" on public.books;
 
 create policy "Anyone can view a library's books" on public.books
   for select to anon, authenticated
   using (public.has_library(owner_id));`}</Sql>
-        <ReadPolicy />
         <p>
-          Accounts without a library row stay hidden. That covers test accounts, and it gives me a clean way to take a library down: delete its row in{' '}
-          <code>libraries</code> and its books leave public view without anyone touching the books.
+          That’s the whole change to what visitors can see: from the site owner’s books to the books of anyone who has a library. Accounts without a library
+          row stay hidden, which covers test accounts and gives me a clean way to take a library down. Delete its row in <code>libraries</code> and its books
+          leave public view without anyone touching the books.
         </p>
+        <ReadPolicy />
       </Section>
 
       <Section id="definer" title="6. Lock the tables, open narrow windows">

@@ -75,7 +75,7 @@ export function Singleton() {
     <Figure
       width={760}
       height={230}
-      alt="A site_owner table whose primary key column, singleton, can only be true. The first row, true and aryn's id, is accepted. A second insert, also true, is crossed out and refused."
+      alt="A site_owner table whose primary key column, singleton, can only be true. The first row, holding aryn's id, is accepted. A second row with true again is crossed out and refused with a duplicate key error."
       caption="A table that can hold one row. The primary key can’t repeat, and the check only allows true, so a second row has nowhere to go."
     >
       <Table
@@ -160,7 +160,7 @@ const BOOK_ROWS = (after: boolean) => [
   { cells: ['Test book', 'test account'], hidden: true },
 ]
 
-/** The visitor rule, before and after: one owner's books, then every library's. */
+/** The visitor rule before the change (one owner's books) and after it (every library's). */
 export function ReadPolicy() {
   return (
     <Figure
@@ -242,12 +242,12 @@ export function PrivateColumns() {
         widths={[80, 100, 100, 70, 80, 70]}
         tone="pink"
         locked
-        rows={[{ cells: ['Sula', '██████', '██████', '████', 'Dec 2', 'Dec 30'] }, { cells: ['Beloved', '██████', '██████', '████', 'Dec 9', '—'] }]}
+        rows={[{ cells: ['Sula', '██████', '██████', '████', 'Dec 2', 'Dec 30'] }, { cells: ['Beloved', '██████', '██████', '████', 'Dec 9', 'none'] }]}
       />
       <Arrow points={[[270, 140], [270, 176], [300, 176]]} />
       <Card x={306} y={150} w={210} h={52} tone="sky" title="checked_out_books()" lines={[]} />
       <Arrow points={[[516, 176], [556, 176]]} />
-      <Table x={562} y={110} title="visitors get" columns={['book', 'loaned', 'due']} widths={[64, 60, 60]} tone="mint" rows={[{ cells: ['Sula', 'Dec 2', 'Dec 30'] }, { cells: ['Beloved', 'Dec 9', '—'] }]} />
+      <Table x={562} y={110} title="visitors get" columns={['book', 'loaned', 'due']} widths={[64, 60, 60]} tone="mint" rows={[{ cells: ['Sula', 'Dec 2', 'Dec 30'] }, { cells: ['Beloved', 'Dec 9', 'none'] }]} />
     </Figure>
   )
 }
