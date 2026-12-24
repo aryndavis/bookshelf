@@ -1,5 +1,8 @@
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { today } from '../lib/dates'
 import { isOverdue } from '../lib/loans'
+import { markStatsSeen, showStatsTag, statsSeen } from '../lib/newTag'
 import { useLibrary } from '../state/LibraryContext'
 import BookCover from './BookCover'
 
@@ -8,6 +11,14 @@ export default function Layout() {
   const overdue = [...activeLoans.values()].filter(isOverdue).length
   const borrowed = borrowings.filter((b) => !b.returnedOn)
   const borrowedOverdue = borrowed.filter(isOverdue).length
+  // The Stats page is new: its link wears a "new!" tag until it's opened in this browser.
+  const { pathname } = useLocation()
+  const [seenStats, setSeenStats] = useState(statsSeen)
+  const onStats = pathname === '/stats'
+  useEffect(() => {
+    if (onStats) markStatsSeen()
+  }, [onStats])
+  if (onStats && !seenStats) setSeenStats(true)
 
   return (
     <>
@@ -53,7 +64,10 @@ export default function Layout() {
               <NavLink to="/backup">Backup</NavLink>
             </>
           )}
-          <NavLink to="/stats">Stats</NavLink>
+          <NavLink to="/stats">
+            Stats
+            {showStatsTag(seenStats, today()) && <span className="nav-new">new!</span>}
+          </NavLink>
           <NavLink to="/changelog">Changelog</NavLink>
         </nav>
         {canEdit ? (
