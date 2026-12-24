@@ -1657,16 +1657,132 @@ legend {
 
 /* ---------- Stats ---------- */
 
-.stats-page {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  gap: 28px;
-  align-items: start;
+/* Three sections (The books, Reading, Taste), each a grid of panels. The chips under the title show just one. */
+.stats-views {
+  margin-bottom: 0;
 }
 
-.stats-page .extremes-panel,
-.stats-page .stats-fill {
+.stats-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 28px;
+  align-items: start;
+  margin-bottom: 40px;
+}
+
+.stats-section-title {
   grid-column: 1 / -1;
+  margin: 0 0 -12px;
+  font: 600 1.3rem var(--pixel);
+}
+
+.stats-section .extremes-panel,
+.stats-section .genres-panel {
+  grid-column: 1 / -1;
+}
+
+/* The books: the tall stack on the left, decades and extremes beside it. */
+@media (min-width: 900px) {
+  .stats-books {
+    grid-template-columns: minmax(280px, 1fr) 2fr;
+  }
+
+  .stats-books .stack-panel {
+    grid-row: span 2;
+  }
+
+  .stats-books .extremes-panel {
+    grid-column: 2;
+  }
+
+  .stats-taste {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.stats-fill {
+  margin-bottom: 40px;
+}
+
+/* A long genre list wraps into columns across the full width. */
+.stats-section .genre-bars {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 12px 28px;
+}
+
+.mini-bars {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mini-bars li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) 2rem;
+  align-items: center;
+  gap: 10px;
+  font: 500 14px var(--pixel);
+}
+
+.mini-count {
+  font: 600 1.1rem var(--pixel);
+  text-align: right;
+}
+
+.mini-track {
+  display: block;
+  min-width: 0;
+}
+
+.mini-bar {
+  display: block;
+  height: 14px;
+  border: 2px solid var(--ink);
+  background: var(--sky);
+}
+
+.author-covers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.color-strip {
+  display: flex;
+  height: 28px;
+  margin: 10px 0;
+  border: 3px solid var(--ink);
+}
+
+.color-strip span + span {
+  border-left: 2px solid var(--ink);
+}
+
+.color-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 500 14px var(--pixel);
+}
+
+.color-counts li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.color-dot {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
 }
 
 .big-number {
