@@ -1655,6 +1655,13 @@ legend {
   font: 1rem/1 var(--terminal);
 }
 
+/* Sorting plain Fiction, under Fill in missing details. */
+.sort-fiction {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 2px dashed var(--ink);
+}
+
 /* ---------- Stats ---------- */
 
 /* Three sections (The books, Reading, Taste), each a grid of panels. The chips under the title show just one. */

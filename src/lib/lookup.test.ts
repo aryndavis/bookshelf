@@ -31,6 +31,29 @@ describe('findDetails', () => {
     expect(asked()).toEqual(['isbn', 'editions', 'google', 'google'])
   })
 
+  it('keeps looking when Open Library only says Fiction, and takes a more specific genre from Google Books', async () => {
+    const { asked } = sites({
+      isbn: { docs: [{ title: 'True Story', subject: ['Fiction, general'], first_publish_year: 2022, number_of_pages_median: 352 }] },
+      editions: { docs: [{ title: 'True Story', subject: ['General fiction'] }] },
+      google: { items: [{ volumeInfo: { title: 'True Story', categories: ['Fiction / Literary'] } }] },
+    })
+    expect(await findDetails(book)).toMatchObject({ genre: 'Literary Fiction', year: 2022, pages: 352 })
+    expect(asked()).toEqual(['isbn', 'editions', 'google'])
+  })
+
+  it('keeps Fiction when nobody knows anything more specific', async () => {
+    sites({ isbn: { docs: [{ title: 'True Story', subject: ['Fiction'], first_publish_year: 2022, number_of_pages_median: 352 }] }, google: { items: [{ volumeInfo: { title: 'True Story', categories: ['Fiction'] } }] } })
+    expect(await findDetails(book)).toMatchObject({ genre: 'Fiction' })
+  })
+
+  it('never trades a specific genre for a vague one', () => {
+    const base = { title: 'True Story', author: '', year: null, pages: null }
+    expect(mergeBlanks({ ...base, genre: 'Mystery' }, { ...base, genre: 'Literary Fiction' })?.genre).toBe('Mystery')
+    expect(mergeBlanks({ ...base, genre: 'Fiction' }, { ...base, genre: 'Literary Fiction' })?.genre).toBe('Literary Fiction')
+    expect(mergeBlanks({ ...base, genre: 'Fiction' }, { ...base, genre: 'Nonfiction' })?.genre).toBe('Fiction')
+    expect(mergeBlanks({ ...base, genre: '' }, { ...base, genre: 'Fiction' })?.genre).toBe('Fiction')
+  })
+
   it('asks nobody else when Open Library has a genre, year, and page count', async () => {
     const { asked } = sites({ isbn: { docs: [{ title: 'True Story', subject: ['History'], first_publish_year: 2022, number_of_pages_median: 352 }] } })
     expect(await findDetails(book)).toMatchObject({ genre: 'History', year: 2022, pages: 352 })

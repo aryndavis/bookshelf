@@ -66,4 +66,49 @@ describe('lookupGoogle', () => {
     google(() => volume({ title: 'Cult Classic', authors: 'Sloane Crosley', categories: [42, 'Fiction'] }))
     expect(await lookupGoogle(book, undefined, 'key')).toEqual({ title: 'Cult Classic', author: '', genre: 'Fiction', year: null, pages: null })
   })
+
+  describe('detailed categories', () => {
+    // Search answers carry an id and only the top-level category; the volume's own page has the detailed ones.
+    const twoStep = (search: unknown, detail: unknown, detailOk = true) => {
+      const fetch = vi.fn(async (url: URL) =>
+        url.pathname.startsWith('/books/v1/volumes/') ? { ok: detailOk, json: async () => detail } : { ok: true, json: async () => search },
+      )
+      vi.stubGlobal('fetch', fetch)
+      return fetch
+    }
+    const found = (categories: string[]) => ({ items: [{ id: 'abc123', volumeInfo: { title: 'Cult Classic', categories } }] })
+
+    it('asks for the volume’s detailed categories when the search only says Fiction', async () => {
+      const fetch = twoStep(found(['Fiction']), { volumeInfo: { categories: ['Fiction / Fantasy / Paranormal', 'Fiction / Literary', 'Fiction / Women'] } })
+      expect(await lookupGoogle(book, undefined, 'key')).toMatchObject({ genre: 'Literary Fiction' })
+      const detail = fetch.mock.calls[1][0]
+      expect(detail.pathname).toBe('/books/v1/volumes/abc123')
+      expect(detail.searchParams.get('key')).toBe('key')
+      expect(detail.searchParams.get('fields')).toBe('volumeInfo/categories')
+    })
+
+    it('keeps plain Fiction when the details name nothing more specific, or fail', async () => {
+      twoStep(found(['Fiction']), { volumeInfo: { categories: ['Fiction / Family Life / General'] } })
+      expect(await lookupGoogle(book, undefined, 'key')).toMatchObject({ genre: 'Fiction' })
+      twoStep(found(['Fiction']), {}, false)
+      expect(await lookupGoogle(book, undefined, 'key')).toMatchObject({ genre: 'Fiction' })
+      const fetch = vi.fn(async (url: URL) => {
+        if (url.pathname.startsWith('/books/v1/volumes/')) throw new TypeError('Failed to fetch')
+        return { ok: true, json: async () => found(['Fiction']) }
+      })
+      vi.stubGlobal('fetch', fetch)
+      expect(await lookupGoogle(book, undefined, 'key')).toMatchObject({ genre: 'Fiction' })
+    })
+
+    it('doesn’t ask when the search already names a specific genre', async () => {
+      const fetch = twoStep(found(['Cooking']), { volumeInfo: { categories: ['Fiction / Literary'] } })
+      expect(await lookupGoogle(book, undefined, 'key')).toMatchObject({ genre: 'Cooking' })
+      expect(fetch).toHaveBeenCalledTimes(1)
+    })
+
+    it('asks for a book with no category at all, too', async () => {
+      twoStep(found([]), { volumeInfo: { categories: ['Fiction / Satire'] } })
+      expect(await lookupGoogle(book, undefined, 'key')).toMatchObject({ genre: 'Humor & Satire' })
+    })
+  })
 })
