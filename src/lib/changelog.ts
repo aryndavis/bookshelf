@@ -11,6 +11,11 @@ export interface Change {
 export const CHANGES: Change[] = [
   {
     date: '2026-12-23',
+    title: 'New arrivals in a new library',
+    body: 'The New Arrivals shelf now shows up in every library, including one that’s just getting started, with its eight newest books.',
+  },
+  {
+    date: '2026-12-23',
     title: 'Find every library',
     body: 'A Browse other libraries link under the library’s name, at the top of every page, opens a list of every library on the site, so you can get to one without its link.',
   },
