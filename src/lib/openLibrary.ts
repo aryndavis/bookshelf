@@ -19,14 +19,21 @@ export const simplify = (text: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
 
+/** The title before any subtitle: "The Dark Net: Inside the Digital Underworld" → "The Dark Net". */
+export const mainTitle = (title: string) => title.split(':')[0].trim()
+
+// "The Hobbit" and "Hobbit" are the same book; so are "A Little Life" and "Little Life".
+const withoutArticle = (title: string) => simplify(title).replace(/^(the|a|an) /, '')
+
 /**
  * Whether two titles name the same book. A subtitle on just one side is ignored ("The Hobbit" matches "The Hobbit:
- * or, There and Back Again"), but two different subtitles don't match, and "Survivor Song" isn't "Survivor".
+ * or, There and Back Again"), and so is a leading "The", "A" or "An", but two different subtitles don't match, and
+ * "Survivor Song" isn't "Survivor".
  */
 export function sameTitle(a: string, b: string) {
   const [mainA, ...restA] = a.split(':')
   const [mainB, ...restB] = b.split(':')
-  if (!simplify(mainA) || simplify(mainA) !== simplify(mainB)) return false
+  if (!withoutArticle(mainA) || withoutArticle(mainA) !== withoutArticle(mainB)) return false
   return restA.length === 0 || restB.length === 0 || simplify(restA.join(':')) === simplify(restB.join(':'))
 }
 
@@ -41,7 +48,8 @@ export async function lookupBook(query: { isbn: string } | { title: string; auth
   const url = new URL('https://openlibrary.org/search.json')
   if ('isbn' in query) url.searchParams.set('isbn', query.isbn)
   else {
-    url.searchParams.set('title', query.title)
+    // Searched by the main title (a subtitle Open Library doesn't list finds nothing); the result is checked whole.
+    url.searchParams.set('title', mainTitle(query.title))
     if (query.author) url.searchParams.set('author', query.author)
   }
   url.searchParams.set('fields', 'title,author_name,first_publish_year,number_of_pages_median,subject')
@@ -64,7 +72,7 @@ export async function lookupBook(query: { isbn: string } | { title: string; auth
   }
 }
 
-const wholeNumberIn = (value: unknown, min: number, max: number) =>
+export const wholeNumberIn = (value: unknown, min: number, max: number) =>
   typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max ? value : null
 
 /** How long Look up waits. Open Library can stall, and the button stays disabled until there's an answer. */
@@ -95,4 +103,23 @@ export const hasBlanks = (book: { genre: string; year: number | null; pages: num
 export async function lookupDetails(book: { isbn: string | null; title: string; author: string }, signal?: AbortSignal) {
   const byIsbn = book.isbn ? await lookupBook({ isbn: book.isbn }, signal) : null
   return byIsbn && sameTitle(book.title, byIsbn.title) ? byIsbn : lookupBook({ title: book.title, author: book.author }, signal)
+}
+
+/**
+ * A genre from the subjects of every edition of a book with the same title. Open Library often lists subjects on
+ * one edition and none on another (yours), so this looks past the first result.
+ */
+export async function editionsGenre(book: { title: string; author: string }, signal?: AbortSignal) {
+  const url = new URL('https://openlibrary.org/search.json')
+  url.searchParams.set('title', mainTitle(book.title))
+  if (book.author) url.searchParams.set('author', book.author.split(/&| and /)[0].trim())
+  url.searchParams.set('fields', 'title,subject')
+  url.searchParams.set('limit', '5')
+  const response = await fetch(url, { headers: { Accept: 'application/json' }, referrerPolicy: 'no-referrer', signal })
+  if (!response.ok) throw new Error(NO_ANSWER)
+  const json = (await response.json()) as { docs?: { title?: unknown; subject?: unknown }[] }
+  const subjects = (Array.isArray(json.docs) ? json.docs : [])
+    .filter((doc) => typeof doc.title === 'string' && sameTitle(book.title, doc.title))
+    .flatMap((doc) => (Array.isArray(doc.subject) ? doc.subject.filter((s): s is string => typeof s === 'string') : []))
+  return genreFrom(subjects).slice(0, 80)
 }

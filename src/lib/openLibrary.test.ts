@@ -68,6 +68,14 @@ describe('lookupBook by title', () => {
     expect([url.searchParams.get('title'), url.searchParams.get('author'), url.searchParams.get('isbn')]).toEqual(['Empire of AI', 'Karen Hao', null])
   })
 
+  it('searches by the main title, then checks the subtitle on what it finds', async () => {
+    const fetch = respond({ docs: [{ title: 'The Dark Net: Inside the Digital Underworld', number_of_pages_median: 320 }] })
+    expect(await lookupBook({ title: 'The Dark Net: Inside the Digital Underworld', author: '' })).toMatchObject({ pages: 320 })
+    expect(fetch.mock.calls[0][0].searchParams.get('title')).toBe('The Dark Net')
+    respond({ docs: [{ title: 'The Dark Net: A Thriller' }] })
+    expect(await lookupBook({ title: 'The Dark Net: Inside the Digital Underworld', author: '' })).toBeNull()
+  })
+
   it('matches titles with or without accents, and titles in any alphabet', async () => {
     respond({ docs: [{ title: 'Les Misérables' }] })
     expect(await lookupBook({ title: 'Les Miserables', author: '' })).not.toBeNull()
@@ -160,6 +168,13 @@ describe('sameTitle', () => {
     ['Sapiens: a brief history of humankind', 'Sapiens: A Brief History of Humankind', true],
     ['The Hobbit: or, There and Back Again', 'The Hobbit', true],
     ['', '', false],
+    // A leading article on one side only (Google Books lists "The Healing Season of Pottery").
+    ['Healing Season of Pottery', 'The Healing Season of Pottery', true],
+    ['A Little Life', 'Little Life', true],
+    ['The Others', 'Others', true],
+    ['Theory', 'The Ory', false],
+    ['The', 'A', false],
+    ['Anthem', 'Them', false],
   ])('%s / %s', (a, b, same) => {
     expect(sameTitle(a, b)).toBe(same)
   })

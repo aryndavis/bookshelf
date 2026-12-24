@@ -2,7 +2,8 @@
 import { pick } from './books'
 import { today } from './dates'
 import { normalizeIsbn } from './isbn'
-import { fillBlanks, hasBlanks, lookupDetails, type LookupResult } from './openLibrary'
+import { findDetails } from './lookup'
+import { fillBlanks, hasBlanks, type LookupResult } from './openLibrary'
 import { COVER_COLORS, COVER_PATTERNS, type BookInput } from './types'
 
 /** A new book's starting values: a random cover, "to read", added today. */
@@ -68,16 +69,17 @@ export function parseDraft(d: Draft): BookInput | string {
 }
 
 /**
- * Fills in a new book's blank genre, year or pages from Open Library, reusing the Look up just done for this ISBN
- * if there was one. Saving never waits long or fails because of it.
+ * Fills in a new book's blank genre, year or pages from Open Library and Google Books, starting from the Look up
+ * just done for this ISBN if there was one. Saving never waits long or fails because of it.
  */
 export async function withDetails(input: BookInput, lookedUp: { isbn: string; found: LookupResult } | null): Promise<BookInput> {
-  if (!hasBlanks(input)) return input
-  if (lookedUp && lookedUp.isbn === input.isbn) return fillBlanks(input, lookedUp.found)
+  const known = lookedUp && lookedUp.isbn === input.isbn ? lookedUp.found : undefined
+  const start = fillBlanks(input, known ?? null)
+  if (!hasBlanks(start)) return start
   try {
-    return fillBlanks(input, await lookupDetails(input, AbortSignal.timeout(5000)))
+    return fillBlanks(start, await findDetails(start, AbortSignal.timeout(6000), known))
   } catch {
-    return input
+    return start
   }
 }
 

@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toBookInput } from '../../lib/books'
-import { fillBlanks, hasBlanks, lookupDetails } from '../../lib/openLibrary'
+import { findDetails } from '../../lib/lookup'
+import { fillBlanks, hasBlanks } from '../../lib/openLibrary'
 import { missingDetails } from '../../lib/stats'
 import { plural } from '../../lib/words'
 import { useLibrary } from '../../state/LibraryContext'
 import FormError from '../FormError'
 import Panel from '../Panel'
 
-// Open Library asks callers to go easy; one lookup at a time with a short pause is plenty.
+// Open Library and Google Books ask callers to go easy; one lookup at a time with a short pause is plenty.
 const PAUSE_MS = 400
 
-/** Looks up every book with a blank genre, year or pages and fills in what Open Library knows. */
+/** Looks up every book with a blank genre, year or pages and fills in what Open Library and Google Books know. */
 export default function FillDetails() {
   const { books, updateBook } = useLibrary()
   const [progress, setProgress] = useState<{ done: number; total: number; filled: number; running: boolean; stopped?: boolean; error?: string } | null>(null)
@@ -44,7 +45,7 @@ export default function FillDetails() {
       let found = null
       try {
         const book = latest.current.find((b) => b.id === id)
-        found = book && hasBlanks(book) ? await lookupDetails(book, AbortSignal.timeout(10000)) : null
+        found = book && hasBlanks(book) ? await findDetails(book, AbortSignal.timeout(15000)) : null
       } catch {
         // No answer for this one; keep going.
       }
@@ -80,14 +81,14 @@ export default function FillDetails() {
       <p>
         {missing.length === 0
           ? 'Every book has a genre, year and page count. Nice!'
-          : `${plural(missing.length, 'book')} ${missing.length === 1 ? 'is' : 'are'} missing a genre, year, or page count. Look ${missing.length === 1 ? 'it' : 'them'} up on Open Library and fill in the blanks? Nothing you’ve typed is changed.`}
+          : `${plural(missing.length, 'book')} ${missing.length === 1 ? 'is' : 'are'} missing a genre, year, or page count. Look ${missing.length === 1 ? 'it' : 'them'} up on Open Library and Google Books and fill in the blanks? Nothing you’ve typed is changed.`}
       </p>
       {progress && (
         <p className="hint" role="status">
           Looked up {progress.done} of {progress.total}
           {progress.running ? '…' : '.'} Filled in {plural(progress.filled, 'book')}.
           {progress.stopped && ' Stopped.'}
-          {!progress.running && !progress.stopped && !progress.error && progress.filled < progress.done && ' Open Library didn’t have the rest; fill them in by hand.'}
+          {!progress.running && !progress.stopped && !progress.error && progress.filled < progress.done && ' Neither Open Library nor Google Books had the rest; fill them in by hand.'}
         </p>
       )}
       <FormError message={progress?.error ? `Couldn’t save: ${progress.error}` : null} />

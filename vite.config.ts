@@ -3,9 +3,9 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
-  // The app may only talk to itself, your Supabase project, and Open Library (ISBN lookups).
+  // The app may only talk to itself, your Supabase project, Open Library, and Google Books (book lookups).
   const supabaseOrigin = env.VITE_SUPABASE_URL?.startsWith('https://') ? new URL(env.VITE_SUPABASE_URL).origin : ''
-  const connectSrc = ["'self'", supabaseOrigin, 'https://openlibrary.org'].filter(Boolean).join(' ')
+  const connectSrc = ["'self'", supabaseOrigin, 'https://openlibrary.org', 'https://www.googleapis.com'].filter(Boolean).join(' ')
 
   const csp = [
     "default-src 'self'",

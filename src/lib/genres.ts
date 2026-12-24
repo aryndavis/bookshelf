@@ -1,4 +1,4 @@
-// Picking one plain genre for a book from Open Library's subjects.
+// Picking one plain genre for a book from Open Library's subjects or Google Books' categories.
 
 // Plain genres and the subjects that point to them, most specific first. Open Library's subjects are a
 // mix of library headings, bookstore categories and tags, so these match loosely.
@@ -16,20 +16,23 @@ const GENRES: [string, RegExp, RegExp?][] = [
   ['Thriller', /thriller|suspense/],
   ['Romance', /romance(?! languages)|love stories/],
   ['Historical Fiction', /historical fiction|fiction, historical/],
-  ['Memoir', /memoir|autobiograph/],
+  // Google Books files every life story under "Biography & Autobiography", so that one means Biography.
+  ['Memoir', /memoir|autobiograph/, /biography & autobiography/],
   ['Biography', /biograph/],
   ['Cooking', /cooking|cookery|recipes/],
   ['Wine', /\bwine/],
   ['Education', /education|teaching/],
   ['Self-Help', /self-help|self-actualization/],
   ['Nature', /^nature\b|natural history|ecology|botany|^plants\b/],
-  ['Technology', /artificial intelligence|computer|technology/],
+  // "Internet fiction" is a novel, not Technology.
+  ['Technology', /artificial intelligence|computer|technology|^internet\b/, /fiction/],
   ['Politics', /politic/],
   ['Science', /\bscience\b|physics|biology|astronomy|chemistry/, /(social|political) science/],
   ['Psychology', /psychology/],
   ['Philosophy', /philosophy/],
   ['Business', /business|economics|^management\b/],
-  ['History', /\bhistory\b/],
+  // "History and criticism" is a library heading for writing about a book or a medium, not history.
+  ['History', /\bhistory\b/, /history and criticism/],
   ['Art', /\bart\b|photography/],
   ['Travel', /^travel\b|travel writing|description and travel/],
   ['Classic', /\bclassics?\b/],
