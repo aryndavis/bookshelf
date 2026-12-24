@@ -521,6 +521,51 @@ describe('Supabase store: more than one library (supabase/update-2026-12-librari
     await expect(supabaseStore(db.client).listLibraries!()).rejects.toThrow('JWT expired')
   })
 
+  it('puts someone on the waitlist by name and email, and nothing else', async () => {
+    const calls: Record<string, unknown>[] = []
+    const db = fakeSupabase({ functions: { request_library: (args) => void calls.push(args) } })
+    await supabaseStore(db.client).requestLibrary!('Dana Reed', 'dana@example.com')
+    expect(calls).toEqual([{ requester_name: 'Dana Reed', requester_email: 'dana@example.com' }])
+  })
+
+  it('explains a waitlist that isn’t set up, a refused sign-up, and a busy hour', async () => {
+    const db = fakeSupabase()
+    const store = supabaseStore(db.client)
+    db.failNext('request_library', 'select', { message: 'Could not find the function public.request_library', code: 'PGRST202' })
+    await expect(store.requestLibrary!('Dana', 'dana@example.com')).rejects.toThrow('The waitlist isn’t open yet. Check back soon.')
+    db.failNext('request_library', 'select', { message: 'permission denied for function request_library', code: '42501' })
+    await expect(store.requestLibrary!('Dana', 'dana@example.com')).rejects.toThrow('The waitlist isn’t open yet. Check back soon.')
+    db.failNext('request_library', 'select', { message: 'new row violates check constraint "library_requests_email_check"', code: '23514' })
+    await expect(store.requestLibrary!('Dana', 'dana@example')).rejects.toThrow('Check your name and email and try again.')
+    db.failNext('request_library', 'select', { message: 'The waitlist is busy right now. Try again in an hour.', code: 'P0001' })
+    await expect(store.requestLibrary!('Dana', 'dana@example.com')).rejects.toThrow('The waitlist is busy right now. Try again in an hour.')
+  })
+
+  it('lists the waitlist for the site owner, and takes someone off it', async () => {
+    const dismissed: unknown[] = []
+    const db = fakeSupabase({
+      functions: {
+        library_requests_list: () => [{ id: 'r1', name: 'Dana Reed', email: 'dana@example.com', created_at: '2026-12-24T18:00:00+00:00' }],
+        dismiss_library_request: (args) => void dismissed.push(args),
+      },
+    })
+    const store = supabaseStore(db.client)
+    expect(await store.listRequests!()).toEqual([{ id: 'r1', name: 'Dana Reed', email: 'dana@example.com', createdAt: '2026-12-24T18:00:00+00:00' }])
+    await store.dismissRequest!('r1')
+    expect(dismissed).toEqual([{ request_id: 'r1' }])
+  })
+
+  it('shows an empty waitlist before the update is run, and passes other errors on', async () => {
+    const db = fakeSupabase()
+    const store = supabaseStore(db.client)
+    db.failNext('library_requests_list', 'select', { message: 'Could not find the function', code: 'PGRST202' })
+    expect(await store.listRequests!()).toEqual([])
+    db.failNext('library_requests_list', 'select', { message: 'JWT expired', code: 'PGRST301' })
+    await expect(store.listRequests!()).rejects.toThrow('JWT expired')
+    db.failNext('dismiss_library_request', 'select', { message: 'JWT expired', code: 'PGRST301' })
+    await expect(store.dismissRequest!('r1')).rejects.toThrow('JWT expired')
+  })
+
   it('other lookup errors aren’t mistaken for a missing library', async () => {
     const db = fakeSupabase()
     db.failNext('library_for', 'select', { message: 'JWT expired', code: 'PGRST301' })

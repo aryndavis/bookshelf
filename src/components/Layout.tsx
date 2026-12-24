@@ -3,11 +3,13 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { today } from '../lib/dates'
 import { isOverdue } from '../lib/loans'
 import { markStatsSeen, showStatsTag, statsSeen } from '../lib/newTag'
+import { WAITLIST_CHANGED } from '../lib/waitlist'
+import { plural } from '../lib/words'
 import { useLibrary } from '../state/LibraryContext'
 import BookCover from './BookCover'
 
 export default function Layout() {
-  const { mode, libraryName, books, activeLoans, borrowings, canEdit } = useLibrary()
+  const { mode, libraryName, books, activeLoans, borrowings, canEdit, libraryPath, listRequests } = useLibrary()
   const overdue = [...activeLoans.values()].filter(isOverdue).length
   const borrowed = borrowings.filter((b) => !b.returnedOn)
   const borrowedOverdue = borrowed.filter(isOverdue).length
@@ -19,6 +21,27 @@ export default function Layout() {
     if (onStats) markStatsSeen()
   }, [onStats])
   if (onStats && !seenStats) setSeenStats(true)
+
+  // The site owner sees how many people are on the waitlist beside the Backup link, where the list is. It's checked
+  // again on every page change and whenever someone is taken off the list.
+  const [waiting, setWaiting] = useState(0)
+  const ownerOfSite = mode === 'cloud' && canEdit && libraryPath === ''
+  useEffect(() => {
+    if (!ownerOfSite || !listRequests) return
+    let current = true
+    const check = () =>
+      listRequests().then(
+        (list) => current && setWaiting(list.length),
+        () => current && setWaiting(0),
+      )
+    check()
+    window.addEventListener(WAITLIST_CHANGED, check)
+    return () => {
+      current = false
+      window.removeEventListener(WAITLIST_CHANGED, check)
+    }
+  }, [ownerOfSite, listRequests, pathname])
+  const showWaiting = ownerOfSite && waiting > 0
 
   return (
     <>
@@ -61,7 +84,15 @@ export default function Layout() {
               <NavLink to="/borrowing">
                 Borrowing <span className={`count${borrowedOverdue ? ' alert' : ''}`}>{borrowed.length}</span>
               </NavLink>
-              <NavLink to="/backup">Backup</NavLink>
+              <NavLink to="/backup">
+                Backup
+                {showWaiting && (
+                  <span className="count waiting" title={`${plural(waiting, 'person', 'people')} on the waitlist`}>
+                    <span aria-hidden="true">{waiting}</span>
+                    <span className="sr-only">, {plural(waiting, 'person', 'people')} on the waitlist</span>
+                  </span>
+                )}
+              </NavLink>
             </>
           )}
           <NavLink to="/stats">

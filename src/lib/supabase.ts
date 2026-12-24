@@ -220,6 +220,26 @@ export function supabaseStore(client: SupabaseClient): LibraryStore {
       }
       return data as { path: string; name: string }[]
     },
+    async requestLibrary(name, email) {
+      const { error } = await client.rpc('request_library', { requester_name: name, requester_email: email })
+      if (!error) return
+      // Before update-2026-12-waitlist.sql is run (or without its grant) there's no waitlist; a check constraint means the name or email didn't pass.
+      if (error.code === 'PGRST202' || error.code === '42501') throw new Error('The waitlist isn’t open yet. Check back soon.')
+      if (error.code === '23514') throw new Error('Check your name and email and try again.')
+      throw friendly(error)
+    },
+    async listRequests() {
+      const { data, error } = await client.rpc('library_requests_list')
+      if (error) {
+        if (error.code === 'PGRST202') return []
+        throw friendly(error)
+      }
+      return (data as { id: string; name: string; email: string; created_at: string }[]).map((row) => ({ id: row.id, name: row.name, email: row.email, createdAt: row.created_at }))
+    },
+    async dismissRequest(id) {
+      const { error } = await client.rpc('dismiss_library_request', { request_id: id })
+      if (error) throw friendly(error)
+    },
     async myLibrary() {
       const { data, error } = await client.rpc('my_library')
       return error ? null : ((data as string | null) ?? null)

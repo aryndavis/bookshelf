@@ -11,6 +11,11 @@ export interface Change {
 export const CHANGES: Change[] = [
   {
     date: '2026-12-24',
+    title: 'A waitlist for your own library',
+    body: 'The All libraries page has a waitlist for anyone who’d like a library of their own. Leave your name and email, and I’ll look over each request myself. Nothing is set up until I approve it, and if I do, I’ll email you the link.',
+  },
+  {
+    date: '2026-12-24',
     title: 'More kinds of fiction',
     body: 'Fiction now splits into Literary Fiction, Humor & Satire, Coming of Age, LGBTQ+, Magical Realism, Short Stories, Dystopian, Adventure, Westerns, and War Fiction, each with its own pixel icon. A book filed under plain Fiction gets a more specific genre from Google Books when one turns up, and a Sort the Fiction shelf button does the same for books already in the library.',
   },

@@ -8,6 +8,7 @@ A cozy, pixel-art catalog for my physical book collection. It keeps track of eve
 - **Genre key:** the **Genre key** bookmark (with a tassel) beside the “All books” heading opens a key to the icons, with how many of your books are in each genre. A genre that isn't on the list gets the open book.
 - **New arrivals shelf:** the eight newest books added in the last 45 days, plus a quick “add a book you just bought” slot.
 - **Stats:** the **Stats** page adds up the library in three sections, with chips at the top to pick one (or **All**). **The books** opens first: every page stacked into one tower (in feet and inches, next to a landmark like a bowling pin or a giraffe), a bar for each decade the books were published in, and the longest, shortest, oldest, and newest books. **Reading** has how many are read, reading, or to be read, how many hours of reading are waiting in the to-read pile, and the average days from starting a book to finishing it (shown once a book has both dates). **Taste** has the most collected author, the shelf's cover colors, and a bar for each genre. Each stat says how many books it counts, since some may be missing a page count, year, or reading date. The chosen section is in the address (`/stats?view=taste`), so a link opens straight to it. Signed in, the page also lists the books missing details, each linked to its edit page, with the **Fill in missing details** button from the Backup page.
+- **Waitlist:** the **All libraries** page has a form for anyone who'd like a library of their own. Their name and email go on a waitlist, and nothing is created until I approve it. Signed in, a yellow count beside the **Backup** link shows how many are waiting, and my Backup page lists them, with a **Done** button to take each person off once I've replied (with **Undo** for a few seconds after). The form promises I delete the email once I've replied, and **Done** is how: it deletes the sign-up for good. Inside someone else's library, the page links to the waitlist instead, so the form never reads as if that library's owner would answer.
 - **Changelog:** the big changes to the library, newest first, for anyone visiting. New entries go in `src/lib/changelog.ts`.
 - **Scan barcodes:** tap **Scan barcode** on the Add a book page and point your phone at the barcode on the back cover, or tap **Take a photo** to use the phone's own camera, which focuses better up close. The ISBN is read on your phone (nothing is uploaded), checked, and looked up right away. It works in every browser, including Safari on iPhone.
 - **Add books fast:** type an ISBN to fill in the title, author, genre, year and pages from [Open Library](https://openlibrary.org). Then pick a cover color and pattern (or hit **Surprise me**) and watch the preview update. Use **Add & start another** to enter a whole stack.
@@ -96,8 +97,9 @@ Without Supabase settings the app runs in **demo mode**: sample books, saved onl
 9. **SQL Editor → New query:** paste in [`supabase/update-2026-12-reading-dates.sql`](supabase/update-2026-12-reading-dates.sql) and run it. It adds the optional started and finished dates. Run it before deploying this version, because the app asks for those dates when it loads the library.
 10. **SQL Editor → New query:** paste in [`supabase/update-2026-12-library-list.sql`](supabase/update-2026-12-library-list.sql) and run it. It powers the **All libraries** page and reserves `libraries` so no one can take it as a handle. Until it's run, that page says there are no libraries to list.
 11. **SQL Editor → New query:** paste in [`supabase/update-2026-12-stats.sql`](supabase/update-2026-12-stats.sql) and run it. It reserves `stats` so no one can take it as a library handle, since `/stats` is now the Stats page. Nothing breaks before it's run, but run it before anyone new signs up.
-11. Copy `.env.example` to `.env.local` and fill in the **Project URL** and the **publishable key**. `.env.local` is gitignored.
-12. **GitHub → Settings → Secrets and variables → Actions:** add the same two values as `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Free Supabase projects pause after a week without activity, so [a scheduled workflow](.github/workflows/supabase-keepalive.yml) reads one row of public data twice a week to keep the project awake.
+12. **SQL Editor → New query:** paste in [`supabase/update-2026-12-waitlist.sql`](supabase/update-2026-12-waitlist.sql) and run it. It opens the waitlist on the **All libraries** page and adds the list to your Backup page. Until it's run, the form says the waitlist isn't open yet.
+13. Copy `.env.example` to `.env.local` and fill in the **Project URL** and the **publishable key**. `.env.local` is gitignored.
+14. **GitHub → Settings → Secrets and variables → Actions:** add the same two values as `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Free Supabase projects pause after a week without activity, so [a scheduled workflow](.github/workflows/supabase-keepalive.yml) reads one row of public data twice a week to keep the project awake.
 
 The publishable key is meant to be public; the database rules protect your data. **Never** put the secret / `service_role` key in this app or repo.
 
@@ -108,6 +110,8 @@ When deploying, set the same two `VITE_SUPABASE_…` variables in the host’s b
 ## Adding a library
 
 Each person gets their own library at `library.arynlynn.com/<handle>`, with its own books, loans, and borrowing. Anyone can browse it, and only that person, signed in, can change it. Mine also opens at `library.arynlynn.com` itself.
+
+Requests come in through the waitlist on the **All libraries** page, and the people waiting are listed on my Backup page. Signing up only adds a name and an email to that list.
 
 To add Cynthia’s library at `library.arynlynn.com/cynthia`:
 
@@ -120,6 +124,7 @@ To add Cynthia’s library at `library.arynlynn.com/cynthia`:
    ```
 
 3. Send her the link and her password. She signs in with **Librarian sign in** on her library’s page.
+4. If she joined the waitlist, tap **Done** next to her name on the Backup page. That deletes her sign-up, which the form promises once you've replied.
 
 A handle is 2 to 30 lowercase letters, numbers, or dashes, and can't be one of the app's own pages (`add`, `book`, `libraries`, `loans`, and so on). The **Browse other libraries** link under each library's name, at the top of every page, opens a list of every library, so visitors can find one without its link. If someone signed in to one library opens another, they see it as a visitor, with a link back to their own.
 
@@ -133,6 +138,7 @@ A handle is 2 to 30 lowercase letters, numbers, or dashes, and can't be one of t
 ## Security
 
 - **Row Level Security:** every row has an `owner_id`, and the policies only allow the signed-in owner to read or write it. Visitors can read the books in any library (`update-2026-12-libraries.sql`), and nothing else: loans show only which books are out and when they're due, and borrowings stay private. A book can only have one open loan at a time, which the database enforces.
+- **Waitlist:** the sign-up table can't be read or written directly. Anyone can add a name and email through one function, which ignores an email that's already on the list (so it can't be used to check who signed up) and stops taking sign-ups after 30 in an hour. Only the site owner, signed in, can list or remove them. A hidden field catches bots that fill in every box.
 - **Content Security Policy:** the app may only load its own files, and may only connect to your Supabase project, Open Library, and Google Books. It sends no third-party scripts, fonts or analytics. `npm run build` writes these headers to `dist/_headers` for hosts that read that file (Cloudflare Pages, Netlify).
 - **CSV export:** cells are quoted, and values starting with `=`, `+`, `-` or `@` are defused so spreadsheet apps can’t run them as formulas.
 - `noindex`: search engines are asked not to index the app.

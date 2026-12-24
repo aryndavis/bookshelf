@@ -77,6 +77,15 @@ export interface LibraryInfo {
   name: string
 }
 
+/** Someone on the waitlist for a library of their own. */
+export interface LibraryRequest {
+  id: string
+  name: string
+  email: string
+  /** When they signed up (ISO timestamp). */
+  createdAt: string
+}
+
 /** Where the library's data lives: Supabase in real use, or this browser in demo mode. */
 export interface LibraryStore {
   /** The signed-in owner's library. With `ownerId`, only that person's books (others' public books are left out). */
@@ -90,6 +99,15 @@ export interface LibraryStore {
   findLibrary?(handle: string | null): Promise<LibraryInfo | null>
   /** Every library, the site owner's first: its path ('' for the root, otherwise its handle) and name. Not in demo mode. */
   listLibraries?(): Promise<{ path: string; name: string }[]>
+  /**
+   * Puts someone on the waitlist for a library. Only adds their name and email to a list for the site owner; nothing is
+   * created. Signing up twice with the same email is quietly ignored. Not in demo mode.
+   */
+  requestLibrary?(name: string, email: string): Promise<void>
+  /** The waitlist, oldest first. Empty for anyone but the site owner. Not in demo mode. */
+  listRequests?(): Promise<LibraryRequest[]>
+  /** Takes someone off the waitlist. Only works for the site owner. Not in demo mode. */
+  dismissRequest?(id: string): Promise<void>
   /** The signed-in person's own library: '' for the site owner's, its handle for anyone else's, null if they have none. */
   myLibrary?(): Promise<string | null>
   addBook(input: BookInput): Promise<Book>

@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import FillDetails from '../components/backup/FillDetails'
 import Panel from '../components/Panel'
+import WaitlistReview from '../components/waitlist/WaitlistReview'
 import { downloadCsv, downloadJson } from '../lib/backup'
 import { resetDemo } from '../lib/demoStore'
 import { plural } from '../lib/words'
 import { useLibrary } from '../state/LibraryContext'
 
 export default function Backup() {
-  const { mode, books, loans, borrowings, userEmail, signOut } = useLibrary()
+  const { mode, books, loans, borrowings, userEmail, signOut, libraryPath } = useLibrary()
   const [confirmReset, setConfirmReset] = useState(false)
 
   return (
@@ -34,6 +35,9 @@ export default function Backup() {
         </Panel>
 
         <FillDetails />
+
+        {/* Only the site owner sets up new libraries, so only their Backup page shows who's waiting. */}
+        {libraryPath === '' && <WaitlistReview />}
 
         <Panel title="account.txt" tone="lilac">
           <h2 className="panel-heading">Account</h2>

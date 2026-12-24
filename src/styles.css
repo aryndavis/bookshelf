@@ -1662,6 +1662,63 @@ legend {
   border-top: 2px dashed var(--ink);
 }
 
+/* ---------- Waitlist ---------- */
+
+.waitlist {
+  max-width: 720px;
+  margin-top: 28px;
+}
+
+/* Clear of the button's drop shadow. */
+.waitlist form .hint {
+  margin: 16px 0 0;
+}
+
+/* Beside the Backup link: how many people are on the waitlist. Yellow, like the waitlist panel. */
+.count.waiting {
+  background: var(--yellow);
+}
+
+.waitlist-undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.waitlist-undo:empty {
+  display: none;
+}
+
+/* Off-screen, for bots only. */
+.waitlist-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.waitlist-list {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.waitlist-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.waitlist-list a {
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Stats ---------- */
 
 /* Three sections (The books, Reading, Taste), each a grid of panels. The chips under the title show just one. */
