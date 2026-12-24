@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigationType, useSearchParams } from 'react-rou
 import BookCard from '../components/BookCard'
 import BookCover from '../components/BookCover'
 import GenreKey from '../components/GenreKey'
+import HowItWorks from '../components/HowItWorks'
 import { config } from '../config'
 import { newArrivals } from '../lib/books'
 import { addDays, today } from '../lib/dates'
@@ -108,6 +109,8 @@ export default function Catalog() {
           </li>
         </ul>
       </section>
+
+      <HowItWorks startOpen={canEdit && books.length === 0} />
 
       {(canEdit || arrivals.length > 0) && (
         <section className="arrivals" aria-labelledby="arrivals-title">

@@ -293,6 +293,49 @@ textarea:focus-visible {
   font-size: 1.3rem;
 }
 
+/* ---------- How this library works (a folded panel on the catalog) ---------- */
+
+.how-it-works {
+  margin: 0 3px 32px;
+}
+
+.how-it-works > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.how-it-works > summary::-webkit-details-marker {
+  display: none;
+}
+
+.how-it-works:not([open]) > summary {
+  border-bottom: 0;
+}
+
+.how-it-works > summary:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* A pixel ▸ that turns to ▾ when open. */
+.how-toggle::before {
+  content: '▸';
+}
+
+.how-it-works[open] .how-toggle::before {
+  content: '▾';
+}
+
+.how-it-works ul {
+  margin: 0;
+  padding-left: 1.1em;
+  line-height: 1.5;
+}
+
+.how-it-works li + li {
+  margin-top: 6px;
+}
+
 /* ---------- Header ---------- */
 
 .demo-banner {
