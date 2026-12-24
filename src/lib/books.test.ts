@@ -39,8 +39,10 @@ describe('newArrivals', () => {
     expect(newArrivals(books, '2026-09-20', 8)).toHaveLength(8)
   })
 
-  it('stays empty when every book is new, so the shelf doesn’t repeat the catalog', () => {
-    expect(newArrivals([book('a', '2026-10-27'), book('b', '2026-10-27')], '2026-09-20')).toEqual([])
+  it('shows a new library’s newest books even when every book is new, up to the shelf’s size', () => {
+    expect(newArrivals([book('a', '2026-10-27'), book('b', '2026-10-28')], '2026-09-20').map((b) => b.id)).toEqual(['b', 'a'])
+    const imported = Array.from({ length: 10 }, (_, i) => book(`n${i}`, `2026-10-${10 + i}`))
+    expect(newArrivals(imported, '2026-09-20', 8).map((b) => b.id)).toEqual(['n9', 'n8', 'n7', 'n6', 'n5', 'n4', 'n3', 'n2'])
     expect(newArrivals([], '2026-09-20')).toEqual([])
   })
 })

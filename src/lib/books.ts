@@ -8,12 +8,11 @@ export const toBookInput = ({ id: _id, createdAt: _createdAt, ...input }: Book):
 export const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]
 
 /**
- * The New Arrivals shelf: books acquired on or after `since`, newest first, up to `max`.
- * Empty when every book would qualify (say, a whole collection cataloged at once), since the shelf would just repeat the catalog.
+ * The New Arrivals shelf: books acquired on or after `since`, newest first, up to `max`. A new library, where every
+ * book is new, shows its newest too.
  */
 export function newArrivals(books: readonly Book[], since: string, max = 8): Book[] {
   const recent = books.filter((b) => b.acquiredOn >= since)
-  if (recent.length === books.length) return []
   return recent.sort((a, b) => b.acquiredOn.localeCompare(a.acquiredOn) || b.createdAt.localeCompare(a.createdAt)).slice(0, max)
 }
 
