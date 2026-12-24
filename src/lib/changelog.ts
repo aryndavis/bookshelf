@@ -10,6 +10,16 @@ export interface Change {
 
 export const CHANGES: Change[] = [
   {
+    date: '2026-12-24',
+    title: 'More kinds of fiction',
+    body: 'Fiction now splits into Literary Fiction, Humor & Satire, Coming of Age, LGBTQ+, Magical Realism, Short Stories, Dystopian, Adventure, Westerns, and War Fiction, each with its own pixel icon. A book filed under plain Fiction gets a more specific genre from Google Books when one turns up, and a Sort the Fiction shelf button does the same for books already in the library.',
+  },
+  {
+    date: '2026-12-24',
+    title: 'Stats in sections',
+    body: 'The Stats page is split into The books, Reading, and Taste, with buttons at the top to show one or all of them. It also has new stats: books by the decade they came out, the to-read pile in hours, how long a book takes to read, the most collected author, and the shelf’s cover colors.',
+  },
+  {
     date: '2026-12-23',
     title: 'Library stats',
     body: 'The new Stats page adds up the whole library: how tall every book would be stacked up, which genres I own the most of, the longest, shortest, oldest, and newest books on the shelf, and how much I’ve read. When I’m signed in, it also lists the books still missing a genre, year, or page count, with a button to fill them in from Open Library.',
