@@ -408,6 +408,16 @@ textarea:focus-visible {
   color: var(--card);
 }
 
+/* A "new!" tag on a nav link, like the tags on the New Arrivals shelf. */
+.nav-new {
+  padding: 1px 5px;
+  border: 2px solid var(--ink);
+  background: var(--yellow);
+  font: 500 11px var(--pixel);
+  text-transform: uppercase;
+  rotate: 8deg;
+}
+
 .site-footer {
   padding: 18px var(--gutter);
   border-top: 3px solid var(--ink);
