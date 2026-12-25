@@ -647,11 +647,17 @@ textarea:focus-visible {
   height: 100%;
 }
 
-/* A plain strip behind the title, like the band behind it on the cover. */
-.book-spine-title {
+/* A plain strip behind the title and author, like the band behind the title on the cover. In vertical writing each
+   line is a column: the title on the right, the author's name beside it. */
+.book-spine-label {
   position: relative;
   z-index: 1;
-  padding: 5px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 100%;
+  padding: 6px 4px;
+  writing-mode: vertical-rl;
   background: var(--spine-bg);
 }
 
@@ -665,6 +671,7 @@ textarea:focus-visible {
 }
 
 .book-spine-title,
+.book-spine-author,
 .add-spine-text {
   writing-mode: vertical-rl;
   max-height: 100%;
@@ -674,8 +681,14 @@ textarea:focus-visible {
   text-overflow: ellipsis;
 }
 
+.book-spine-author {
+  font: 15px/1 var(--terminal);
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
 .add-slot.add-spine {
-  width: 52px;
+  width: 56px;
   height: 132px;
   padding: 6px 0;
   border-bottom: 0;

@@ -1,4 +1,5 @@
 import { useId, type CSSProperties } from 'react'
+import { coverAuthor } from '../lib/coverText'
 import { spineSize } from '../lib/shelfView'
 import type { CoverColor, CoverPattern } from '../lib/types'
 import { DARK_COVERS, PALETTE, TILES } from './BookCover'
@@ -7,12 +8,13 @@ import { DARK_COVERS, PALETTE, TILES } from './BookCover'
 const PIXEL = 3
 
 /**
- * A book spine out, in its cover's colors and pattern, with the title running up it (like the bookshelf on
- * arynlynn.com). The title sits on a plain strip so the pattern doesn't make it hard to read.
+ * A book spine out, in its cover's colors and pattern, with the title and the author's last name running up it (like
+ * the bookshelf on arynlynn.com). They sit on a plain strip so the pattern doesn't make them hard to read.
  */
-export default function BookSpine({ id, title, color, pattern }: { id: string; title: string; color: CoverColor; pattern: CoverPattern }) {
+export default function BookSpine({ id, title, author, color, pattern }: { id: string; title: string; author: string; color: CoverColor; pattern: CoverPattern }) {
   const patternId = useId()
   const { height, width } = spineSize(id, title)
+  const name = coverAuthor(author)
   const [main, accent] = PALETTE[color]
   const style = {
     '--spine-h': `${height}px`,
@@ -36,7 +38,10 @@ export default function BookSpine({ id, title, color, pattern }: { id: string; t
           <rect width="100%" height="100%" fill={`url(#${patternId})`} opacity="0.55" />
         </svg>
       )}
-      <span className="book-spine-title">{title}</span>
+      <span className="book-spine-label">
+        <span className="book-spine-title">{title}</span>
+        {name && <span className="book-spine-author">{name}</span>}
+      </span>
     </span>
   )
 }
