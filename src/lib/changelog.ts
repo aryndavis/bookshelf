@@ -10,6 +10,11 @@ export interface Change {
 
 export const CHANGES: Change[] = [
   {
+    date: '2026-12-25',
+    title: 'Change your password',
+    body: 'Every librarian can now change their password from the Account panel on their Backup page. If I set up your library, you can swap the one-time password I sent for one of your own.',
+  },
+  {
     date: '2026-12-24',
     title: 'A waitlist for your own library',
     body: 'The All libraries page has a waitlist for anyone who’d like a library of their own. Leave your name and email, and I’ll look over each request myself. Nothing is set up until I approve it, and if I do, I’ll email you the link.',

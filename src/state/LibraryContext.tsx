@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import { config } from '../config'
 import { demoStore, STORAGE_KEY } from '../lib/demoStore'
 import { publicViewMissing, supabase, supabaseStore } from '../lib/supabase'
-import type { Book, BookInput, Borrowing, BorrowingInput, LibraryInfo, LibraryRequest, Loan, LoanInput } from '../lib/types'
+import type { ApprovedLibrary, Book, BookInput, Borrowing, BorrowingInput, LibraryInfo, LibraryRequest, Loan, LoanInput } from '../lib/types'
 import { activeLoansFor, emptyLibrary, libraryReducer } from './libraryData'
 import { useAuthSession } from './useAuthSession'
 
@@ -30,6 +30,8 @@ interface LibraryValue {
   requestLibrary?: (name: string, email: string) => Promise<void>
   listRequests?: () => Promise<LibraryRequest[]>
   dismissRequest?: (id: string) => Promise<void>
+  approveRequest?: (id: string, handle: string, name: string) => Promise<ApprovedLibrary>
+  changePassword?: (password: string) => Promise<void>
   error: string | null
   userEmail: string | null
   books: Book[]
@@ -193,6 +195,8 @@ export function LibraryProvider({ handle, children }: { handle: string | null; c
     requestLibrary: store.requestLibrary,
     listRequests: store.listRequests,
     dismissRequest: store.dismissRequest,
+    approveRequest: store.approveRequest,
+    changePassword: store.changePassword,
     error,
     userEmail: session?.user.email ?? null,
     books,

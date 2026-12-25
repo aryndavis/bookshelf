@@ -2,17 +2,21 @@
 // "Done" hides the person right away but only deletes them after a few seconds, so a misclick can be undone.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { formatDate, toIsoDate } from '../../lib/dates'
-import type { LibraryRequest } from '../../lib/types'
+import type { ApprovedLibrary, LibraryRequest } from '../../lib/types'
 import { UNDO_MS, WAITLIST_CHANGED } from '../../lib/waitlist'
 import { plural } from '../../lib/words'
 import { useLibrary } from '../../state/LibraryContext'
 import FormError from '../FormError'
 import Panel from '../Panel'
+import { ApproveForm, Approved } from './ApproveRequest'
 
 const oldestFirst = (a: LibraryRequest, b: LibraryRequest) => a.createdAt.localeCompare(b.createdAt)
 
 export default function WaitlistReview() {
-  const { listRequests, dismissRequest } = useLibrary()
+  const { listRequests, dismissRequest, approveRequest } = useLibrary()
+  // The entry whose Approve form is open, and the library Approve just made (shown once, with its password).
+  const [approving, setApproving] = useState<string | null>(null)
+  const [approved, setApproved] = useState<ApprovedLibrary | null>(null)
   const [requests, setRequests] = useState<LibraryRequest[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   // The person just taken off, while Undo is still offered.
@@ -78,17 +82,26 @@ export default function WaitlistReview() {
     setRequests((list) => list && [...list, request].sort(oldestFirst))
   }
 
+  const onApproved = (result: ApprovedLibrary, request: LibraryRequest) => {
+    // Approve already took them off the list on the server.
+    setRequests((list) => list && list.filter((r) => r.id !== request.id))
+    setApproving(null)
+    setApproved(result)
+    window.dispatchEvent(new Event(WAITLIST_CHANGED))
+  }
+
   if (!listRequests) return null
   return (
     <Panel title="waitlist.txt" tone="yellow">
       <h2 className="panel-heading">Waitlist</h2>
       {requests === null && !error && <p role="status">Checking the waitlist…</p>}
+      {approved && <Approved approved={approved} onClose={() => setApproved(null)} />}
       {requests?.length === 0 && <p>Nobody’s waiting for a library right now.</p>}
       {requests && requests.length > 0 && (
         <>
           <p>
-            {plural(requests.length, 'person', 'people')} would like a library. Nothing has been created for them. To say yes, follow “Adding a library”
-            in the README, then take them off the list here.
+            {plural(requests.length, 'person', 'people')} would like a library. Nothing has been created for them. To say yes, tap Approve, which creates
+            their account and library. Done takes someone off the list without making anything.
           </p>
           <ul className="waitlist-list">
             {requests.map((r) => (
@@ -97,9 +110,19 @@ export default function WaitlistReview() {
                   <strong>{r.name}</strong> <a href={`mailto:${encodeURIComponent(r.email)}`}>{r.email}</a>
                   <span className="hint"> since {formatDate(toIsoDate(new Date(r.createdAt)))}</span>
                 </span>
-                <button type="button" className="pixel-button secondary" onClick={() => dismiss(r)} aria-label={`Take ${r.name} off the waitlist`}>
-                  Done
-                </button>
+                <span className="approve-actions">
+                  {approveRequest && approving !== r.id && (
+                    <button type="button" className="pixel-button" onClick={() => setApproving(r.id)} aria-label={`Approve ${r.name}`}>
+                      Approve
+                    </button>
+                  )}
+                  <button type="button" className="pixel-button secondary" onClick={() => dismiss(r)} aria-label={`Take ${r.name} off the waitlist`}>
+                    Done
+                  </button>
+                </span>
+                {approveRequest && approving === r.id && (
+                  <ApproveForm request={r} approve={approveRequest} onApproved={(result) => onApproved(result, r)} onCancel={() => setApproving(null)} />
+                )}
               </li>
             ))}
           </ul>

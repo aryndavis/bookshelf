@@ -1,7 +1,7 @@
 // A small in-memory stand-in for the parts of supabase-js the stores use (tables and functions),
 // so store tests exercise the real query-building and row-mapping code without a network.
 // `failNext` makes the next matching call fail, for testing how the stores clean up after errors.
-import type { SupabaseClient } from '@supabase/supabase-js'
+import { FunctionsHttpError, type SupabaseClient } from '@supabase/supabase-js'
 
 type Row = Record<string, unknown>
 type Op = 'select' | 'insert' | 'update' | 'delete'
@@ -19,6 +19,10 @@ export function fakeSupabase(
     maxRows?: number
     /** Database functions that answer from their arguments. Others return the rows in the `rpc:<name>` table. */
     functions?: Record<string, (args: Record<string, unknown>) => unknown>
+    /** Edge Functions: each answers a call's body with a status and a JSON body. A name not listed answers 404, like one that isn't deployed. */
+    edge?: Record<string, (body: unknown) => { status: number; body: unknown }>
+    /** What auth.updateUser answers (a password change). No error unless given. */
+    updateUser?: (attributes: Record<string, unknown>) => { message: string; code?: string } | null
   } = {},
 ) {
   const tables = new Map<string, Row[]>()
@@ -151,6 +155,22 @@ export function fakeSupabase(
       if (failure) return { data: null, error: failure }
       const answer = options.functions?.[name]
       return { data: answer ? answer(args) : rowsOf(`rpc:${name}`), error: null }
+    },
+    // Like supabase-js: a non-2xx answer comes back as a FunctionsHttpError holding the Response.
+    functions: {
+      invoke: async (name: string, { body }: { body?: unknown } = {}) => {
+        const handler = options.edge?.[name]
+        const answer = handler ? handler(body) : { status: 404, body: { message: 'Requested function was not found' } }
+        const response = new Response(JSON.stringify(answer.body), { status: answer.status, headers: { 'content-type': 'application/json' } })
+        if (answer.status >= 200 && answer.status < 300) return { data: answer.body, error: null }
+        return { data: null, error: new FunctionsHttpError(response) }
+      },
+    },
+    auth: {
+      updateUser: async (attributes: Record<string, unknown>) => {
+        const error = options.updateUser?.(attributes) ?? null
+        return { data: { user: error ? null : { id: options.userId ?? 'me' } }, error }
+      },
     },
   }
 

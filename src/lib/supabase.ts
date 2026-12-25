@@ -1,7 +1,7 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { createClient, FunctionsFetchError, FunctionsHttpError, FunctionsRelayError, type SupabaseClient } from '@supabase/supabase-js'
 import { config } from '../config'
 import { DUPLICATE_BOOK } from './books'
-import type { Book, BookInput, Borrowing, BorrowingInput, LibraryInfo, LibraryStore, Loan, LoanInput } from './types'
+import type { ApprovedLibrary, Book, BookInput, Borrowing, BorrowingInput, LibraryInfo, LibraryStore, Loan, LoanInput } from './types'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY) as string | undefined
@@ -172,6 +172,21 @@ const loadBooks = (client: SupabaseClient, ownerId?: string | null) => selectAll
 const loadBorrowings = async (client: SupabaseClient) =>
   (await selectAll<BorrowingRow>(client, 'borrowings', borrowingColumns, 'borrowed_on')).map(fromBorrowingRow)
 
+/**
+ * An Edge Function's error in words: its own { error } message when it sent one, or `missing` when the function
+ * isn't deployed.
+ */
+async function edgeError(error: unknown, missing: string): Promise<Error> {
+  if (error instanceof FunctionsHttpError) {
+    const response = error.context as Response
+    if (response.status === 404) return new Error(missing)
+    const body = (await response.json().catch(() => null)) as { error?: unknown } | null
+    if (typeof body?.error === 'string') return new Error(body.error)
+  }
+  if (error instanceof FunctionsFetchError || error instanceof FunctionsRelayError) return new Error('Couldn’t reach Supabase. Check your connection and try again.')
+  return new Error('Something went wrong. Try again in a minute.')
+}
+
 export function supabaseStore(client: SupabaseClient): LibraryStore {
   return {
     async load(ownerId) {
@@ -235,6 +250,20 @@ export function supabaseStore(client: SupabaseClient): LibraryStore {
         throw friendly(error)
       }
       return (data as { id: string; name: string; email: string; created_at: string }[]).map((row) => ({ id: row.id, name: row.name, email: row.email, createdAt: row.created_at }))
+    },
+    async approveRequest(id, handle, name) {
+      const { data, error } = await client.functions.invoke('approve-library', { body: { requestId: id, handle, name } })
+      if (error) throw await edgeError(error, 'Approve isn’t set up yet: deploy the approve-library function (see the README).')
+      return data as ApprovedLibrary
+    },
+    async changePassword(password) {
+      const { error } = await client.auth.updateUser({ password })
+      if (!error) return
+      const code = (error as { code?: string }).code
+      if (code === 'same_password') throw new Error('That’s already your password. Pick a new one.')
+      if (code === 'weak_password') throw new Error('Pick a longer password, with a mix of letters and numbers.')
+      if (code === 'reauthentication_needed') throw new Error('For safety, sign out and sign back in, then change your password.')
+      throw friendly(error)
     },
     async dismissRequest(id) {
       const { error } = await client.rpc('dismiss_library_request', { request_id: id })

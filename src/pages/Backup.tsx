@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ChangePassword from '../components/backup/ChangePassword'
 import FillDetails from '../components/backup/FillDetails'
 import Panel from '../components/Panel'
 import WaitlistReview from '../components/waitlist/WaitlistReview'
@@ -44,9 +45,12 @@ export default function Backup() {
           {mode === 'cloud' ? (
             <>
               <p>Signed in as {userEmail}. Your books sync through Supabase.</p>
-              <button type="button" className="pixel-button secondary" onClick={() => signOut()}>
-                Sign out
-              </button>
+              <div className="approve-actions">
+                <button type="button" className="pixel-button secondary" onClick={() => signOut()}>
+                  Sign out
+                </button>
+              </div>
+              <ChangePassword />
             </>
           ) : (
             <>
