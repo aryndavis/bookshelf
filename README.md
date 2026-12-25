@@ -8,7 +8,8 @@ A cozy, pixel-art catalog for my physical book collection. It keeps track of eve
 - **Genre key:** the **Genre key** bookmark (with a tassel) beside the “All books” heading opens a key to the icons, with how many of your books are in each genre. A genre that isn't on the list gets the open book.
 - **New arrivals shelf:** the eight newest books added in the last 45 days, plus a quick “add a book you just bought” slot.
 - **Stats:** the **Stats** page adds up the library in three sections, with chips at the top to pick one (or **All**). **The books** opens first: every page stacked into one tower (in feet and inches, next to a landmark like a bowling pin or a giraffe), a bar for each decade the books were published in, and the longest, shortest, oldest, and newest books. **Reading** has how many are read, reading, or to be read, how many hours of reading are waiting in the to-read pile, and the average days from starting a book to finishing it (shown once a book has both dates). **Taste** has the most collected author, the shelf's cover colors, and a bar for each genre. Each stat says how many books it counts, since some may be missing a page count, year, or reading date. The chosen section is in the address (`/stats?view=taste`), so a link opens straight to it. Signed in, the page also lists the books missing details, each linked to its edit page, with the **Fill in missing details** button from the Backup page.
-- **Waitlist:** the **All libraries** page has a form for anyone who'd like a library of their own. Their name and email go on a waitlist, and nothing is created until I approve it. Signed in, a yellow count beside the **Backup** link shows how many are waiting, and my Backup page lists them, with a **Done** button to take each person off once I've replied (with **Undo** for a few seconds after). The form promises I delete the email once I've replied, and **Done** is how: it deletes the sign-up for good. Inside someone else's library, the page links to the waitlist instead, so the form never reads as if that library's owner would answer.
+- **Waitlist:** the **All libraries** page has a form for anyone who'd like a library of their own. Their name and email go on a waitlist, and nothing is created until I approve it. Signed in, a yellow count beside the **Backup** link shows how many are waiting, and my Backup page lists them. **Approve** creates someone's account and library in one step (see [Approving people on the waitlist](#approving-people-on-the-waitlist)), and there's a **Done** button to take each person off once I've replied (with **Undo** for a few seconds after). The form promises I delete the email once I've replied, and **Done** is how: it deletes the sign-up for good. Inside someone else's library, the page links to the waitlist instead, so the form never reads as if that library's owner would answer.
+- **Change password:** every librarian can change their password from the Account panel on their Backup page.
 - **Changelog:** the big changes to the library, newest first, for anyone visiting. New entries go in `src/lib/changelog.ts`.
 - **Scan barcodes:** tap **Scan barcode** on the Add a book page and point your phone at the barcode on the back cover, or tap **Take a photo** to use the phone's own camera, which focuses better up close. The ISBN is read on your phone (nothing is uploaded), checked, and looked up right away. It works in every browser, including Safari on iPhone.
 - **Add books fast:** type an ISBN to fill in the title, author, genre, year and pages from [Open Library](https://openlibrary.org). Then pick a cover color and pattern (or hit **Surprise me**) and watch the preview update. Use **Add & start another** to enter a whole stack.
@@ -128,6 +129,28 @@ To add Cynthia’s library at `library.arynlynn.com/cynthia`:
 
 A handle is 2 to 30 lowercase letters, numbers, or dashes, and can't be one of the app's own pages (`add`, `book`, `libraries`, `loans`, and so on). The **Browse other libraries** link under each library's name, at the top of every page, opens a list of every library, so visitors can find one without its link. If someone signed in to one library opens another, they see it as a visitor, with a link back to their own.
 
+## Approving people on the waitlist
+
+**Approve** on the Backup page does the steps above for someone on the waitlist: it creates their account with a one-time password, creates their library at the handle you pick, and takes them off the list. Then it shows an email with their link and password, ready to send. The password isn't saved anywhere, so send it right away. If it gets lost, set a new one in Supabase under **Authentication → Users**.
+
+Approve runs in a [Supabase Edge Function](supabase/functions/approve-library) (`approve-library`), because creating accounts needs the project's secret key. Supabase gives its own functions that key, so it never goes into Netlify or the app. The function checks that the person asking is the site owner, and it only creates accounts for emails already on the waitlist. To set it up once:
+
+1. In Terminal, in this folder, run `npx supabase login` and sign in.
+2. Run `npx supabase functions deploy approve-library --project-ref YOUR-PROJECT-REF --no-verify-jwt`. The project ref is the part before `.supabase.co` in your project URL. (`--no-verify-jwt` is needed because the site's publishable key isn't a JWT; the function checks who's calling itself.)
+
+Until it's deployed, Approve says so, and adding a library by hand still works.
+
+## Turning on the spam check
+
+The waitlist form can use [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/), a free check that's usually invisible, so a script can't fill the waitlist. With it on, sign-ups go through a second Edge Function (`join-waitlist`) that checks with Cloudflare before adding anyone. Do these in order, since the last step closes the old way in:
+
+1. **Cloudflare dashboard → Turnstile → Add widget:** hostname `library.arynlynn.com` (add `localhost` too, to try it locally), widget mode **Managed**. It gives you a site key and a secret key.
+2. **Supabase → Edge Functions → Secrets:** add `TURNSTILE_SECRET_KEY` with the secret key.
+3. Run `npx supabase functions deploy join-waitlist --project-ref YOUR-PROJECT-REF --no-verify-jwt`.
+4. **Netlify → Environment variables:** add `VITE_TURNSTILE_SITE_KEY` with the site key, then **Deploys → Trigger deploy**. The build adds Cloudflare to the site's Content Security Policy only when this is set.
+5. Try the form yourself, then tap **Done** on your own entry.
+6. **SQL Editor → New query:** paste in [`supabase/update-2026-12-waitlist-turnstile.sql`](supabase/update-2026-12-waitlist-turnstile.sql) and run it. Now only the function can add people to the waitlist. (The file says how to undo it.)
+
 ## Deploy on Netlify
 
 1. In Netlify, **Add new site → Import an existing project → GitHub** and pick this repo. `netlify.toml` already sets the build (`npm run build`, publish `dist`, Node 22) and the rule that lets links like `/loans` load directly.
@@ -138,7 +161,8 @@ A handle is 2 to 30 lowercase letters, numbers, or dashes, and can't be one of t
 ## Security
 
 - **Row Level Security:** every row has an `owner_id`, and the policies only allow the signed-in owner to read or write it. Visitors can read the books in any library (`update-2026-12-libraries.sql`), and nothing else: loans show only which books are out and when they're due, and borrowings stay private. A book can only have one open loan at a time, which the database enforces.
-- **Waitlist:** the sign-up table can't be read or written directly. Anyone can add a name and email through one function, which ignores an email that's already on the list (so it can't be used to check who signed up) and stops taking sign-ups after 30 in an hour. Only the site owner, signed in, can list or remove them. A hidden field catches bots that fill in every box.
+- **Waitlist:** the sign-up table can't be read or written directly. Anyone can add a name and email through one function, which ignores an email that's already on the list (so it can't be used to check who signed up) and stops taking sign-ups after 30 in an hour. Only the site owner, signed in, can list or remove them. A hidden field catches bots that fill in every box. With the spam check on, only the `join-waitlist` Edge Function can add people, after Cloudflare Turnstile passes.
+- **Approve:** the `approve-library` Edge Function holds the only use of the secret key, inside Supabase. It turns away anyone but the signed-in site owner, takes the new account's email from the waitlist (never from the request), and removes the account again if the library can't be created.
 - **Content Security Policy:** the app may only load its own files, and may only connect to your Supabase project, Open Library, and Google Books. It sends no third-party scripts, fonts or analytics. `npm run build` writes these headers to `dist/_headers` for hosts that read that file (Cloudflare Pages, Netlify).
 - **CSV export:** cells are quoted, and values starting with `=`, `+`, `-` or `@` are defused so spreadsheet apps can’t run them as formulas.
 - `noindex`: search engines are asked not to index the app.

@@ -1690,6 +1690,54 @@ legend {
   display: none;
 }
 
+/* Cloudflare's spam check sits above the button. Empty (and taking no room) when it's invisible. */
+.turnstile:not(:empty) {
+  margin: 0 0 14px;
+}
+
+/* Approve on the owner's waitlist: the form opens under the person's entry, full width. */
+.approve-form {
+  flex-basis: 100%;
+  padding: 12px;
+  border: 2px dashed var(--ink);
+}
+
+.approve-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.approved {
+  margin: 0 0 16px;
+  padding: 12px;
+  border: 2px solid var(--ink);
+  background: var(--card);
+}
+
+.approved-password {
+  padding: 0 4px;
+  border: 2px solid var(--ink);
+  font: 18px var(--terminal);
+  white-space: nowrap;
+}
+
+.approved-email {
+  margin: 12px 0;
+  padding: 10px;
+  border: 2px dashed var(--ink);
+  font: 15px/1.4 var(--terminal);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The Account panel: Sign out, then Change password under it. */
+.panel .approve-actions + .pixel-button,
+.panel .approve-actions + p,
+.change-password {
+  margin-top: 12px;
+}
+
 /* Off-screen, for bots only. */
 .waitlist-trap {
   position: absolute;

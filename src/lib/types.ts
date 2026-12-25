@@ -86,6 +86,16 @@ export interface LibraryRequest {
   createdAt: string
 }
 
+/** A library Approve just created, with the one-time password to send its new owner. */
+export interface ApprovedLibrary {
+  handle: string
+  name: string
+  email: string
+  /** The name they gave on the waitlist. */
+  requesterName: string
+  password: string
+}
+
 /** Where the library's data lives: Supabase in real use, or this browser in demo mode. */
 export interface LibraryStore {
   /** The signed-in owner's library. With `ownerId`, only that person's books (others' public books are left out). */
@@ -103,11 +113,18 @@ export interface LibraryStore {
    * Puts someone on the waitlist for a library. Only adds their name and email to a list for the site owner; nothing is
    * created. Signing up twice with the same email is quietly ignored. Not in demo mode.
    */
-  requestLibrary?(name: string, email: string): Promise<void>
+  requestLibrary?(name: string, email: string, turnstileToken?: string): Promise<void>
   /** The waitlist, oldest first. Empty for anyone but the site owner. Not in demo mode. */
   listRequests?(): Promise<LibraryRequest[]>
   /** Takes someone off the waitlist. Only works for the site owner. Not in demo mode. */
   dismissRequest?(id: string): Promise<void>
+  /**
+   * Says yes to someone on the waitlist: creates their account (with a one-time password), their library at
+   * `handle`, and takes them off the list. Site owner only. Needs the approve-library Edge Function. Not in demo mode.
+   */
+  approveRequest?(id: string, handle: string, name: string): Promise<ApprovedLibrary>
+  /** Changes the signed-in librarian's password. Not in demo mode. */
+  changePassword?(password: string): Promise<void>
   /** The signed-in person's own library: '' for the site owner's, its handle for anyone else's, null if they have none. */
   myLibrary?(): Promise<string | null>
   addBook(input: BookInput): Promise<Book>
