@@ -113,7 +113,7 @@ export interface LibraryStore {
    * Puts someone on the waitlist for a library. Only adds their name and email to a list for the site owner; nothing is
    * created. Signing up twice with the same email is quietly ignored. Not in demo mode.
    */
-  requestLibrary?(name: string, email: string, turnstileToken?: string): Promise<void>
+  requestLibrary?(name: string, email: string): Promise<void>
   /** The waitlist, oldest first. Empty for anyone but the site owner. Not in demo mode. */
   listRequests?(): Promise<LibraryRequest[]>
   /** Takes someone off the waitlist. Only works for the site owner. Not in demo mode. */

@@ -1,7 +1,6 @@
-// The two Supabase Edge Functions (supabase/functions/*/logic.ts), run with fakes in place of Supabase and Cloudflare.
+// The approve-library Edge Function (supabase/functions/approve-library/logic.ts), run with fakes in place of Supabase.
 import { describe, expect, it } from 'vitest'
 import { approve, handleProblem, RESERVED as FUNCTION_RESERVED, tempPassword, type ApproveDeps } from '../../supabase/functions/approve-library/logic'
-import { join, type JoinDeps } from '../../supabase/functions/join-waitlist/logic'
 import { RESERVED } from './libraryPath'
 
 const OWNER = 'owner-id'
@@ -132,49 +131,5 @@ describe('approve-library', () => {
   it('reserves the same handles as the app', () => {
     expect(FUNCTION_RESERVED).toEqual(RESERVED)
     expect(handleProblem('dana')).toBeNull()
-  })
-})
-
-function joinWorld(overrides: Partial<JoinDeps> = {}) {
-  const log: string[] = []
-  const deps: JoinDeps = {
-    verifyToken: async (token, ip) => (log.push(`verify ${token} ${ip}`), token === 'good-token'),
-    requestLibrary: async (name, email) => (log.push(`request ${name} | ${email}`), null),
-    ...overrides,
-  }
-  return { deps, log }
-}
-
-describe('join-waitlist', () => {
-  it('checks the Turnstile token with Cloudflare, then adds them', async () => {
-    const { deps, log } = joinWorld()
-    expect(await join({ name: ' Dana ', email: ' dana@example.com ', token: 'good-token' }, '1.2.3.4', deps)).toEqual({ status: 200, body: { ok: true } })
-    expect(log).toEqual(['verify good-token 1.2.3.4', 'request Dana | dana@example.com'])
-  })
-
-  it('adds nobody without a token that passes', async () => {
-    const cases: [Record<string, unknown>, RegExp][] = [
-      [{ name: 'Dana', email: 'dana@example.com' }, /Finish the check/],
-      [{ name: 'Dana', email: 'dana@example.com', token: '' }, /Finish the check/],
-      [{ name: 'Dana', email: 'dana@example.com', token: 'bad-token' }, /didn’t go through/],
-      [{ name: 'Dana', email: 'dana@example.com', token: 'x'.repeat(2049) }, /didn’t go through/],
-    ]
-    for (const [input, message] of cases) {
-      const { deps, log } = joinWorld()
-      const reply = await join(input, null, deps)
-      expect(reply.status).toBe(400)
-      expect(reply.body.error).toMatch(message)
-      expect(log.some((line) => line.startsWith('request'))).toBe(false)
-    }
-  })
-
-  it('passes on the busy and full messages, and explains a refused name or email', async () => {
-    const refuse = (code: string, message: string) => joinWorld({ requestLibrary: async () => ({ code, message }) }).deps
-    expect(await join({ name: 'D', email: 'd@x.co', token: 'good-token' }, null, refuse('P0001', 'The waitlist is full right now. Check back later.'))).toEqual({
-      status: 429,
-      body: { error: 'The waitlist is full right now. Check back later.' },
-    })
-    expect((await join({ name: 'D', email: 'nope', token: 'good-token' }, null, refuse('23514', 'violates check'))).body.error).toBe('Check your name and email and try again.')
-    await expect(join({ name: 'D', email: 'd@x.co', token: 'good-token' }, null, refuse('42501', 'permission denied'))).rejects.toThrow(/42501/)
   })
 })

@@ -141,17 +141,6 @@ Approve runs in a [Supabase Edge Function](supabase/functions/approve-library) (
 
 Until it's deployed, Approve says so, and adding a library by hand still works.
 
-## Turning on the spam check
-
-The waitlist form can use [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/), a free check that's usually invisible, so a script can't fill the waitlist. With it on, sign-ups go through a second Edge Function (`join-waitlist`) that checks with Cloudflare before adding anyone. Do these in order, since the last step closes the old way in:
-
-1. **Cloudflare dashboard → Turnstile → Add widget:** hostname `library.arynlynn.com` (add `localhost` too, to try it locally), widget mode **Managed**. It gives you a site key and a secret key.
-2. **Supabase → Edge Functions → Secrets:** add `TURNSTILE_SECRET_KEY` with the secret key.
-3. Run `npx supabase functions deploy join-waitlist --project-ref YOUR-PROJECT-REF --no-verify-jwt`.
-4. **Netlify → Environment variables:** add `VITE_TURNSTILE_SITE_KEY` with the site key, then **Deploys → Trigger deploy**. The build adds Cloudflare to the site's Content Security Policy only when this is set.
-5. Try the form yourself, then tap **Done** on your own entry.
-6. **SQL Editor → New query:** paste in [`supabase/update-2026-12-waitlist-turnstile.sql`](supabase/update-2026-12-waitlist-turnstile.sql) and run it. Now only the function can add people to the waitlist. (The file says how to undo it.)
-
 ## Deploy on Netlify
 
 1. In Netlify, **Add new site → Import an existing project → GitHub** and pick this repo. `netlify.toml` already sets the build (`npm run build`, publish `dist`, Node 22) and the rule that lets links like `/loans` load directly.
@@ -162,7 +151,7 @@ The waitlist form can use [Cloudflare Turnstile](https://www.cloudflare.com/prod
 ## Security
 
 - **Row Level Security:** every row has an `owner_id`, and the policies only allow the signed-in owner to read or write it. Visitors can read the books in any library (`update-2026-12-libraries.sql`), and nothing else: loans show only which books are out and when they're due, and borrowings stay private. A book can only have one open loan at a time, which the database enforces.
-- **Waitlist:** the sign-up table can't be read or written directly. Anyone can add a name and email through one function, which ignores an email that's already on the list (so it can't be used to check who signed up) and stops taking sign-ups after 30 in an hour. Only the site owner, signed in, can list or remove them. A hidden field catches bots that fill in every box. With the spam check on, only the `join-waitlist` Edge Function can add people, after Cloudflare Turnstile passes.
+- **Waitlist:** the sign-up table can't be read or written directly. Anyone can add a name and email through one function, which ignores an email that's already on the list (so it can't be used to check who signed up) and stops taking sign-ups after 30 in an hour. Only the site owner, signed in, can list or remove them. A hidden field catches bots that fill in every box: their sign-up gets a thank-you but is never sent.
 - **Approve:** the `approve-library` Edge Function holds the only use of the secret key, inside Supabase. It turns away anyone but the signed-in site owner, takes the new account's email from the waitlist (never from the request), and removes the account again if the library can't be created.
 - **Content Security Policy:** the app may only load its own files, and may only connect to your Supabase project, Open Library, and Google Books. It sends no third-party scripts, fonts or analytics. `npm run build` writes these headers to `dist/_headers` for hosts that read that file (Cloudflare Pages, Netlify).
 - **CSV export:** cells are quoted, and values starting with `=`, `+`, `-` or `@` are defused so spreadsheet apps can’t run them as formulas.

@@ -1,13 +1,9 @@
-# Settings for `npx supabase functions deploy`. Only the Edge Functions are configured here; the database is set up
+# Settings for `npx supabase functions deploy`. Only the Edge Function is configured here; the database is set up
 # by the .sql files in this folder.
 #
-# Both functions check who's calling themselves: approve-library looks up the signed-in user from their access token
-# and only lets the site owner through, and join-waitlist needs a Cloudflare Turnstile token. Supabase's own JWT
-# check is off because the site's publishable key (sb_publishable_…) isn't a JWT, so the gateway would turn away the
-# waitlist form.
+# approve-library checks who's calling itself: it looks up the signed-in user from their access token and only lets
+# the site owner through. Supabase's own JWT check is off because the site's publishable key (sb_publishable_…) isn't
+# a JWT, so the gateway would turn the request away before the function could check it.
 
 [functions.approve-library]
-verify_jwt = false
-
-[functions.join-waitlist]
 verify_jwt = false

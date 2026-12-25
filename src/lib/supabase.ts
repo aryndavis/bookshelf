@@ -235,13 +235,7 @@ export function supabaseStore(client: SupabaseClient): LibraryStore {
       }
       return data as { path: string; name: string }[]
     },
-    async requestLibrary(name, email, turnstileToken) {
-      // With the spam check on, sign-ups go through the join-waitlist Edge Function, which checks the token first.
-      if (turnstileToken !== undefined) {
-        const { error } = await client.functions.invoke('join-waitlist', { body: { name, email, token: turnstileToken } })
-        if (error) throw await edgeError(error, 'The waitlist isn’t open yet. Check back soon.')
-        return
-      }
+    async requestLibrary(name, email) {
       const { error } = await client.rpc('request_library', { requester_name: name, requester_email: email })
       if (!error) return
       // Before update-2026-12-waitlist.sql is run (or without its grant) there's no waitlist; a check constraint means the name or email didn't pass.

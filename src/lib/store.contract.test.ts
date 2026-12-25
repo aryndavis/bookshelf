@@ -566,18 +566,6 @@ describe('Supabase store: more than one library (supabase/update-2026-12-librari
     await expect(store.dismissRequest!('r1')).rejects.toThrow('JWT expired')
   })
 
-  it('with the spam check on, a sign-up goes through join-waitlist with its token, and its errors read plainly', async () => {
-    const bodies: unknown[] = []
-    let answer = { status: 200, body: { ok: true } as Record<string, unknown> }
-    const db = fakeSupabase({ edge: { 'join-waitlist': (body) => (bodies.push(body), answer) } })
-    const store = supabaseStore(db.client)
-    await store.requestLibrary!('Dana', 'dana@example.com', 'token-1')
-    expect(bodies).toEqual([{ name: 'Dana', email: 'dana@example.com', token: 'token-1' }])
-    answer = { status: 400, body: { error: 'The check didn’t go through. Try it again, then join.' } }
-    await expect(store.requestLibrary!('Dana', 'dana@example.com', 'token-2')).rejects.toThrow('The check didn’t go through. Try it again, then join.')
-    await expect(supabaseStore(fakeSupabase().client).requestLibrary!('Dana', 'dana@example.com', 'token-3')).rejects.toThrow('The waitlist isn’t open yet. Check back soon.')
-  })
-
   it('Approve sends the person, handle, and name, and returns the new library with its password', async () => {
     const bodies: unknown[] = []
     const made = { handle: 'dana', name: 'Dana’s Library', email: 'dana@example.com', requesterName: 'Dana Reed', password: 'k7pd-x3mq-2hra' }

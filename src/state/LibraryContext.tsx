@@ -27,7 +27,7 @@ interface LibraryValue {
   /** Every library on the site (undefined in demo mode, where there's only this one). */
   listLibraries?: () => Promise<{ path: string; name: string }[]>
   /** The waitlist for new libraries (undefined in demo mode). See LibraryStore. */
-  requestLibrary?: (name: string, email: string, turnstileToken?: string) => Promise<void>
+  requestLibrary?: (name: string, email: string) => Promise<void>
   listRequests?: () => Promise<LibraryRequest[]>
   dismissRequest?: (id: string) => Promise<void>
   approveRequest?: (id: string, handle: string, name: string) => Promise<ApprovedLibrary>

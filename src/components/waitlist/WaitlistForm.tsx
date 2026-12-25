@@ -5,7 +5,6 @@ import { NAME_MAX, waitlistProblem } from '../../lib/waitlist'
 import { useLibrary } from '../../state/LibraryContext'
 import FormError from '../FormError'
 import Panel from '../Panel'
-import Turnstile, { TURNSTILE_SITE_KEY } from './Turnstile'
 
 export default function WaitlistForm() {
   const { requestLibrary, libraryPath } = useLibrary()
@@ -16,9 +15,6 @@ export default function WaitlistForm() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [joined, setJoined] = useState<string | null>(null)
-  // With the spam check on, the token from Cloudflare. Each one works once, so a failed try starts a new check.
-  const [token, setToken] = useState<string | null>(null)
-  const [checkRound, setCheckRound] = useState(0)
   // The form disappears once they've joined, so focus moves to the thank-you (and screen readers read it out).
   const thanks = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
@@ -29,15 +25,13 @@ export default function WaitlistForm() {
     e.preventDefault()
     const problem = waitlistProblem(name, email)
     if (problem) return setError(problem)
-    if (TURNSTILE_SITE_KEY && !token && !website) return setError('Finish the check above the button first.')
     setError(null)
     setBusy(true)
     try {
-      if (!website) await requestLibrary!(name.trim(), email.trim(), TURNSTILE_SITE_KEY ? token! : undefined)
+      if (!website) await requestLibrary!(name.trim(), email.trim())
       setJoined(name.trim())
     } catch (err) {
       setError((err as Error).message)
-      if (TURNSTILE_SITE_KEY) setCheckRound((round) => round + 1)
     } finally {
       setBusy(false)
     }
@@ -85,7 +79,6 @@ export default function WaitlistForm() {
                 <span>Website</span>
                 <input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
               </label>
-              {TURNSTILE_SITE_KEY && <Turnstile onToken={setToken} onError={setError} resetKey={checkRound} />}
               <FormError message={error} />
               <button className="pixel-button" type="submit" disabled={busy}>
                 {busy ? 'Adding you…' : 'Join the waitlist'}

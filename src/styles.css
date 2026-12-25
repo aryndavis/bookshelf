@@ -1690,11 +1690,6 @@ legend {
   display: none;
 }
 
-/* Cloudflare's spam check sits above the button. Empty (and taking no room) when it's invisible. */
-.turnstile:not(:empty) {
-  margin: 0 0 14px;
-}
-
 /* Approve on the owner's waitlist: the form opens under the person's entry, full width. */
 .approve-form {
   flex-basis: 100%;

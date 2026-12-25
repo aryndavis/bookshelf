@@ -7,13 +7,10 @@ export default defineConfig(({ mode }) => {
   const supabaseOrigin = env.VITE_SUPABASE_URL?.startsWith('https://') ? new URL(env.VITE_SUPABASE_URL).origin : ''
   const connectSrc = ["'self'", supabaseOrigin, 'https://openlibrary.org', 'https://www.googleapis.com'].filter(Boolean).join(' ')
 
-  // The waitlist's spam check (only when it's turned on) loads Cloudflare's script, which draws the check in a frame.
-  const turnstile = env.VITE_TURNSTILE_SITE_KEY ? ' https://challenges.cloudflare.com' : ''
   const csp = [
     "default-src 'self'",
     // 'wasm-unsafe-eval' lets the browser compile the barcode reader's WebAssembly (no JS eval).
-    `script-src 'self' 'wasm-unsafe-eval'${turnstile}`,
-    ...(turnstile ? [`frame-src${turnstile}`] : []),
+    "script-src 'self' 'wasm-unsafe-eval'",
     "style-src 'self'",
     "img-src 'self'",
     "font-src 'self'",
