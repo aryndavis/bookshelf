@@ -32,34 +32,43 @@ Deno.serve(async (request) => {
       return error ? null : (data.user?.id ?? null)
     },
     async siteOwner() {
-      const { data } = await admin.from('site_owner').select('user_id').eq('singleton', true).maybeSingle()
+      const { data, error } = await admin.from('site_owner').select('user_id').eq('singleton', true).maybeSingle()
+      if (error) throw error
       return (data?.user_id as string | undefined) ?? null
     },
     async findRequest(id) {
-      const { data } = await admin.from('library_requests').select('name, email').eq('id', id).maybeSingle()
+      const { data, error } = await admin.from('library_requests').select('name, email').eq('id', id).maybeSingle()
+      if (error) throw error
       return (data as { name: string; email: string } | null) ?? null
     },
     async handleTaken(handle) {
-      const { count } = await admin.from('libraries').select('handle', { count: 'exact', head: true }).eq('handle', handle)
+      const { count, error } = await admin.from('libraries').select('handle', { count: 'exact', head: true }).eq('handle', handle)
+      if (error) throw error
       return (count ?? 0) > 0
     },
     async createUser(email, password) {
       const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true })
       if (error) {
-        if (error.status === 422 || /already/i.test(error.message)) return 'exists'
+        // Supabase answers 422 for a weak password too, so go by the error's code.
+        const code = (error as { code?: string }).code
+        if (code === 'email_exists' || code === 'user_already_exists' || /already (been )?registered|already exists/i.test(error.message)) return 'exists'
         throw error
       }
       return { id: data.user.id }
     },
     async deleteUser(id) {
-      await admin.auth.admin.deleteUser(id)
+      // If this fails, the account is left half-made: throwing sends the 500 that says to check for it.
+      const { error } = await admin.auth.admin.deleteUser(id)
+      if (error) throw error
     },
     async createLibrary(ownerId, handle, name) {
       const { error } = await admin.from('libraries').insert({ owner_id: ownerId, handle, name })
       return error ? error.message : null
     },
     async deleteRequest(id) {
-      await admin.from('library_requests').delete().eq('id', id)
+      // The library is made by now, so the password still goes back; the person just stays on the list for Done.
+      const { error } = await admin.from('library_requests').delete().eq('id', id)
+      if (error) console.error('approve-library: couldn’t take the request off the waitlist', id, error)
     },
     randomBytes: (count) => crypto.getRandomValues(new Uint8Array(count)),
   }).catch((error: unknown) => {

@@ -119,6 +119,14 @@ describe('approve-library', () => {
     expect(world.requests.has('r1')).toBe(true)
   })
 
+  it('never says nothing was set up when removing the new account fails', async () => {
+    // The 500 from index.ts then tells the owner to look for the half-made account.
+    const world = approveWorld({ handleTaken: async () => false, deleteUser: async () => Promise.reject(new Error('auth is down')) })
+    world.libraries.set('dana', 'someone-else')
+    await expect(approve('owner-token', body, world.deps)).rejects.toThrow('auth is down')
+    expect(world.requests.has('r1')).toBe(true)
+  })
+
   it('makes passwords from an alphabet without look-alike characters, skipping bytes that would favor some letters', () => {
     expect(tempPassword((n) => crypto.getRandomValues(new Uint8Array(n)))).toMatch(PASSWORD)
     // 31 letters fit into 256 eight times (248); bytes from 248 up are thrown away, not wrapped around.
