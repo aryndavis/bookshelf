@@ -21,7 +21,7 @@ const INK = '#3b2346'
 const PAPER = '#fffaf0'
 
 // Pixel tiles for each pattern: [tile width, tile height, ...[x, y] pixels]
-const TILES: Record<Exclude<CoverPattern, 'plain'>, [number, number, [number, number][]]> = {
+export const TILES: Record<Exclude<CoverPattern, 'plain'>, [number, number, [number, number][]]> = {
   stripes: [4, 4, [[0, 3], [1, 2], [2, 1], [3, 0]]],
   dots: [4, 4, [[1, 1]]],
   checks: [4, 4, [[0, 0], [1, 0], [0, 1], [1, 1]]],
@@ -31,7 +31,7 @@ const TILES: Record<Exclude<CoverPattern, 'plain'>, [number, number, [number, nu
 }
 
 // Text on the darker covers is light; on the rest it's ink. Icons use the accent, darkened where it's too pale.
-const DARK_COVERS = new Set<CoverColor>(['wine', 'navy', 'forest'])
+export const DARK_COVERS = new Set<CoverColor>(['wine', 'navy', 'forest'])
 const ICON_COLOR: Partial<Record<CoverColor, string>> = { yellow: '#b07a0a', cream: '#a8844a' }
 
 // Where things go on the 32 × 42 cover.

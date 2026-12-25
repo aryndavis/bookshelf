@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
 import BookCard from '../components/BookCard'
 import BookCover from '../components/BookCover'
+import BookSpine from '../components/BookSpine'
 import GenreKey from '../components/GenreKey'
 import HowItWorks from '../components/HowItWorks'
 import { config } from '../config'
@@ -9,6 +10,7 @@ import { newArrivals } from '../lib/books'
 import { addDays, today } from '../lib/dates'
 import { isOverdue } from '../lib/loans'
 import { READING_LABELS } from '../lib/reading'
+import { readShelfView, saveShelfView, SHELF_COVER_SIZE, type ShelfView } from '../lib/shelfView'
 import type { Book } from '../lib/types'
 import { plural } from '../lib/words'
 import { useLibrary } from '../state/LibraryContext'
@@ -41,6 +43,7 @@ export default function Catalog() {
   const location = useLocation()
   const navigationType = useNavigationType()
   const [query, setQuery] = useState(params.get('q') ?? '')
+  const [shelfView, setShelfView] = useState<ShelfView>(() => readShelfView())
   const [filter, setFilter] = useState<Filter>(() => readFilter(params))
   const [sort, setSort] = useState<Sort>(() => readSort(params))
   const [reading, setReading] = useState<Reading>(() => readReading(params))
@@ -76,6 +79,12 @@ export default function Catalog() {
   const borrowers = new Set([...activeLoans.values()].map((l) => l.borrower.trim().toLowerCase())).size
   const since = addDays(today(), -config.newArrivalDays)
   const arrivals = newArrivals(books, since)
+  // With no books on the shelf the switch is hidden, so the add slot stays its usual shape.
+  const spines = shelfView === 'spines' && arrivals.length > 0
+  const chooseShelfView = (view: ShelfView) => {
+    setShelfView(view)
+    saveShelfView(view)
+  }
 
   const needle = query.trim().toLowerCase()
   const shown = books
@@ -114,27 +123,44 @@ export default function Catalog() {
 
       {(canEdit || arrivals.length > 0) && (
         <section className="arrivals" aria-labelledby="arrivals-title">
-          <h2 id="arrivals-title">
-            <span aria-hidden="true">✦ </span>New arrivals
-          </h2>
+          <div className="arrivals-head">
+            <h2 id="arrivals-title">
+              <span aria-hidden="true">✦ </span>New arrivals
+            </h2>
+            {arrivals.length > 0 && (
+              <div className="shelf-view" role="group" aria-label="Show the new arrivals">
+                {(['covers', 'spines'] as const).map((view) => (
+                  <button key={view} type="button" className="chip" aria-pressed={shelfView === view} onClick={() => chooseShelfView(view)}>
+                    {view === 'covers' ? 'Covers' : 'Spines'}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <div className="shelf-scroll">
-            <ul className="arrivals-row">
+            <ul className={spines ? 'arrivals-row spines' : 'arrivals-row'}>
               {arrivals.map((book) => (
                 <li key={book.id}>
                   <Link to={`/book/${book.id}`} className="arrival">
-                    <BookCover title={book.title} author={book.author} genre={book.genre} color={book.coverColor} pattern={book.coverPattern} size={84} />
+                    {spines ? (
+                      <BookSpine id={book.id} title={book.title} author={book.author} color={book.coverColor} pattern={book.coverPattern} />
+                    ) : (
+                      <BookCover title={book.title} author={book.author} genre={book.genre} color={book.coverColor} pattern={book.coverPattern} size={SHELF_COVER_SIZE} />
+                    )}
                     <span className="sr-only">{book.title}</span>
-                    <span className="new-tag" aria-hidden="true">
-                      new!
-                    </span>
+                    {!spines && (
+                      <span className="new-tag" aria-hidden="true">
+                        new!
+                      </span>
+                    )}
                   </Link>
                 </li>
               ))}
               {canEdit && (
                 <li>
-                  <Link to="/add" className="arrival add-slot">
+                  <Link to="/add" className={spines ? 'arrival add-slot add-spine' : 'arrival add-slot'}>
                     <span aria-hidden="true">+</span>
-                    Add a book you just bought
+                    {spines ? <span className="add-spine-text">Add a book</span> : 'Add a book you just bought'}
                   </Link>
                 </li>
               )}

@@ -527,10 +527,13 @@ textarea:focus-visible {
   padding-top: 28px;
 }
 
+/* A fixed height, the covers' height, so switching between Covers and Spines never moves the rest of the page.
+   Keep in step with SHELF_COVER_SIZE in src/lib/shelfView.ts (100px wide covers are 131px tall). */
 .arrivals-row {
   display: flex;
   align-items: flex-end;
   gap: 18px;
+  height: 131px;
   width: max-content;
   min-width: 100%;
   margin: 0;
@@ -541,6 +544,8 @@ textarea:focus-visible {
 .arrival {
   position: relative;
   display: block;
+  /* Links underline their text, which would run down the side of a spine's title. */
+  text-decoration: none;
   transition: translate 0.15s steps(3);
 }
 
@@ -572,8 +577,8 @@ textarea:focus-visible {
   place-items: center;
   align-content: center;
   gap: 4px;
-  width: 92px;
-  height: 120px;
+  width: 100px;
+  height: 131px;
   padding: 8px;
   border: 3px dashed var(--ink);
   color: var(--ink);
@@ -589,6 +594,120 @@ textarea:focus-visible {
 
 .add-slot:hover {
   background: var(--card);
+}
+
+/* The Covers / Spines switch beside the shelf's heading. */
+.arrivals-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.shelf-view {
+  display: flex;
+  gap: 6px;
+}
+
+/* Spine out, like the bookshelf on arynlynn.com: books stand close together, each its own height. */
+.arrivals-row.spines {
+  gap: 6px;
+}
+
+.book-spine {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spine-w);
+  height: var(--spine-h);
+  padding: 18px 0;
+  border: 3px solid var(--ink);
+  border-bottom: 0;
+  background: var(--spine-bg);
+  color: var(--spine-ink);
+  box-shadow: inset -5px 0 0 rgba(0, 0, 0, 0.16);
+}
+
+/* Pixel bands near the top and bottom, in the cover's accent color. */
+.book-spine::before,
+.book-spine::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--spine-accent);
+}
+
+/* The cover's pattern, behind everything else, leaving the shaded right edge clear. */
+.book-spine-pattern {
+  position: absolute;
+  inset: 0 5px 0 0;
+  width: calc(100% - 5px);
+  height: 100%;
+}
+
+/* A plain strip behind the title and author, like the band behind the title on the cover. In vertical writing each
+   line is a column: the title on the right, the author's name beside it. */
+.book-spine-label {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 100%;
+  padding: 6px 4px;
+  writing-mode: vertical-rl;
+  background: var(--spine-bg);
+}
+
+.book-spine::before {
+  top: 8px;
+  box-shadow: 0 7px 0 var(--spine-accent);
+}
+
+.book-spine::after {
+  bottom: 9px;
+}
+
+.book-spine-title,
+.book-spine-author,
+.add-spine-text {
+  writing-mode: vertical-rl;
+  max-height: 100%;
+  overflow: hidden;
+  font: 500 13px/1 var(--pixel);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Long titles wrap onto a second line beside the first; anything past two lines is hidden. (line-clamp would add a
+   "…", but Safari lays vertical text out sideways with it.) */
+.book-spine-title {
+  max-width: 2.1em;
+  line-height: 1.05;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.book-spine-author {
+  font: 15px/1 var(--terminal);
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.add-slot.add-spine {
+  width: 56px;
+  height: 131px;
+  padding: 6px 0;
+  border-bottom: 0;
+}
+
+.add-slot .add-spine-text {
+  font-size: 11px;
 }
 
 .shelf-plank {
