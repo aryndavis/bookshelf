@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# The Supabase command-line tool's cache (project ref, versions), made when deploying the Edge Function
+supabase/.temp/
