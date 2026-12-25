@@ -41,11 +41,11 @@ describe('spine sizes', () => {
     expect(new Set(heights).size).toBeGreaterThan(1)
   })
 
-  it('are wider for longer titles, from 40 up to 60 pixels', () => {
-    expect(spineSize('x', '').width).toBe(40)
-    expect(spineSize('x', 'Sula').width).toBe(42)
-    expect(spineSize('x', 'From #BlackLivesMatter to Black Liberation').width).toBe(60)
+  it('are wider for longer titles, from 44 up to 64 pixels', () => {
+    expect(spineSize('x', '').width).toBe(44)
+    expect(spineSize('x', 'Sula').width).toBe(46)
+    expect(spineSize('x', 'From #BlackLivesMatter to Black Liberation').width).toBe(64)
     // Emoji count as one character each, not two.
-    expect(spineSize('x', '📚📚').width).toBe(41)
+    expect(spineSize('x', '📚📚').width).toBe(45)
   })
 })

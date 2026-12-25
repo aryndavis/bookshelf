@@ -541,6 +541,8 @@ textarea:focus-visible {
 .arrival {
   position: relative;
   display: block;
+  /* Links underline their text, which would run down the side of a spine's title. */
+  text-decoration: none;
   transition: translate 0.15s steps(3);
 }
 
@@ -630,10 +632,27 @@ textarea:focus-visible {
 .book-spine::after {
   content: '';
   position: absolute;
+  z-index: 1;
   left: 0;
   right: 0;
   height: 4px;
   background: var(--spine-accent);
+}
+
+/* The cover's pattern, behind everything else, leaving the shaded right edge clear. */
+.book-spine-pattern {
+  position: absolute;
+  inset: 0 5px 0 0;
+  width: calc(100% - 5px);
+  height: 100%;
+}
+
+/* A plain strip behind the title, like the band behind it on the cover. */
+.book-spine-title {
+  position: relative;
+  z-index: 1;
+  padding: 5px 4px;
+  background: var(--spine-bg);
 }
 
 .book-spine::before {
@@ -656,7 +675,7 @@ textarea:focus-visible {
 }
 
 .add-slot.add-spine {
-  width: 48px;
+  width: 52px;
   height: 132px;
   padding: 6px 0;
   border-bottom: 0;

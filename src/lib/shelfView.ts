@@ -30,5 +30,5 @@ export function saveShelfView(view: ShelfView, storage: Pick<Storage, 'setItem'>
 export function spineSize(id: string, title: string): { height: number; width: number } {
   let hash = 0
   for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
-  return { height: 132 + (hash % 32), width: Math.min(60, 40 + Math.round([...title].length / 2)) }
+  return { height: 132 + (hash % 32), width: Math.min(64, 44 + Math.round([...title].length / 2)) }
 }

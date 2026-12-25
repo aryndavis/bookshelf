@@ -21,7 +21,7 @@ const INK = '#3b2346'
 const PAPER = '#fffaf0'
 
 // Pixel tiles for each pattern: [tile width, tile height, ...[x, y] pixels]
-const TILES: Record<Exclude<CoverPattern, 'plain'>, [number, number, [number, number][]]> = {
+export const TILES: Record<Exclude<CoverPattern, 'plain'>, [number, number, [number, number][]]> = {
   stripes: [4, 4, [[0, 3], [1, 2], [2, 1], [3, 0]]],
   dots: [4, 4, [[1, 1]]],
   checks: [4, 4, [[0, 0], [1, 0], [0, 1], [1, 1]]],

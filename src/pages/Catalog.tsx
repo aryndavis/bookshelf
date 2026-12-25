@@ -142,7 +142,7 @@ export default function Catalog() {
                 <li key={book.id}>
                   <Link to={`/book/${book.id}`} className="arrival">
                     {spines ? (
-                      <BookSpine id={book.id} title={book.title} color={book.coverColor} />
+                      <BookSpine id={book.id} title={book.title} color={book.coverColor} pattern={book.coverPattern} />
                     ) : (
                       <BookCover title={book.title} author={book.author} genre={book.genre} color={book.coverColor} pattern={book.coverPattern} size={84} />
                     )}
