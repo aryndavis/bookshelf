@@ -24,7 +24,7 @@ Built with React, TypeScript, Vite, and [Supabase](https://supabase.com) for sto
 
 ## Screenshots
 
-Taken in demo mode (sample books) from the production build at 1280×800. Update them whenever a page's look changes (they live in `docs/screenshots/`).
+Taken in demo mode (sample books) from the production build at 1280×800. The two waitlist shots are the exception: the form is from the live site (demo mode has no waitlist), and the Approve panel, which needs signing in, is from a local test with made-up people. Update them whenever a page's look changes (they live in `docs/screenshots/`).
 
 | Book catalog | Book page |
 | --- | --- |
@@ -39,6 +39,7 @@ Taken in demo mode (sample books) from the production build at 1280×800. Update
 | ![The changelog, newest first, one pixel window per change](docs/screenshots/changelog.jpg) | ![Stats, The books: the page stack, books by decade, and the shelf of extremes](docs/screenshots/stats.jpg) |
 | **Stats: Reading** | **Stats: Taste** |
 | ![Stats, Reading: the reading split and the to-read pile in hours](docs/screenshots/stats-reading.jpg) | ![Stats, Taste: the most collected author, cover colors, and genre bars](docs/screenshots/stats-taste.jpg) |
+| ![All libraries, with the waitlist form for anyone who'd like a library](docs/screenshots/waitlist.jpg) | ![My waitlist on the Backup page: a library just approved with its one-time password email, and the Approve form open for the next person (made-up people)](docs/screenshots/waitlist-approve.jpg) |
 
 ## Run it
 
