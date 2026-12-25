@@ -527,7 +527,8 @@ textarea:focus-visible {
   padding-top: 28px;
 }
 
-/* A fixed height, the covers' height, so switching between Covers and Spines never moves the rest of the page. */
+/* A fixed height, the covers' height, so switching between Covers and Spines never moves the rest of the page.
+   Keep in step with SHELF_COVER_SIZE in src/lib/shelfView.ts (100px wide covers are 131px tall). */
 .arrivals-row {
   display: flex;
   align-items: flex-end;

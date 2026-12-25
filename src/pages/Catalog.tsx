@@ -79,7 +79,8 @@ export default function Catalog() {
   const borrowers = new Set([...activeLoans.values()].map((l) => l.borrower.trim().toLowerCase())).size
   const since = addDays(today(), -config.newArrivalDays)
   const arrivals = newArrivals(books, since)
-  const spines = shelfView === 'spines'
+  // With no books on the shelf the switch is hidden, so the add slot stays its usual shape.
+  const spines = shelfView === 'spines' && arrivals.length > 0
   const chooseShelfView = (view: ShelfView) => {
     setShelfView(view)
     saveShelfView(view)

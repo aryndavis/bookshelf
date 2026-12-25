@@ -5,7 +5,7 @@ export type ShelfView = 'covers' | 'spines'
 
 export const SHELF_VIEW_KEY = 'bookshelf-arrivals-view'
 
-/** How wide the covers on the shelf are. They're 42/32 as tall: 131px, the shelf's height in both views. */
+/** How wide the covers on the shelf are. They're 42/32 as tall: 131px, the shelf's height in both views (set in src/styles.css). */
 export const SHELF_COVER_SIZE = 100
 /** The tallest a spine can be: no taller than the covers, so switching views doesn't move anything on the page. */
 export const SPINE_MAX_HEIGHT = Math.floor((SHELF_COVER_SIZE * 42) / 32)

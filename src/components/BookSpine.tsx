@@ -4,7 +4,7 @@ import { spineSize } from '../lib/shelfView'
 import type { CoverColor, CoverPattern } from '../lib/types'
 import { DARK_COVERS, PALETTE, TILES } from './BookCover'
 
-// Each pattern pixel is this many screen pixels, close to the covers' size on the shelf (84px wide for 32 pixels).
+// Each pattern pixel is this many screen pixels, close to the covers' size on the shelf (100px wide for 32 pixels).
 const PIXEL = 3
 
 /**
