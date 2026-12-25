@@ -10,7 +10,7 @@ import { newArrivals } from '../lib/books'
 import { addDays, today } from '../lib/dates'
 import { isOverdue } from '../lib/loans'
 import { READING_LABELS } from '../lib/reading'
-import { readShelfView, saveShelfView, type ShelfView } from '../lib/shelfView'
+import { readShelfView, saveShelfView, SHELF_COVER_SIZE, type ShelfView } from '../lib/shelfView'
 import type { Book } from '../lib/types'
 import { plural } from '../lib/words'
 import { useLibrary } from '../state/LibraryContext'
@@ -144,7 +144,7 @@ export default function Catalog() {
                     {spines ? (
                       <BookSpine id={book.id} title={book.title} author={book.author} color={book.coverColor} pattern={book.coverPattern} />
                     ) : (
-                      <BookCover title={book.title} author={book.author} genre={book.genre} color={book.coverColor} pattern={book.coverPattern} size={84} />
+                      <BookCover title={book.title} author={book.author} genre={book.genre} color={book.coverColor} pattern={book.coverPattern} size={SHELF_COVER_SIZE} />
                     )}
                     <span className="sr-only">{book.title}</span>
                     {!spines && (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readShelfView, saveShelfView, SHELF_VIEW_KEY, spineSize } from './shelfView'
+import { readShelfView, saveShelfView, SHELF_COVER_SIZE, SHELF_VIEW_KEY, SPINE_MAX_HEIGHT, spineSize } from './shelfView'
 
 const memory = (start: Record<string, string> = {}) => {
   const data = new Map(Object.entries(start))
@@ -34,10 +34,12 @@ describe('the New arrivals view', () => {
 })
 
 describe('spine sizes', () => {
-  it('give each book the same height every time, within 132 to 163 pixels', () => {
+  it('give each book the same height every time, within 118 to 131 pixels, never taller than the covers', () => {
     expect(spineSize('book-1', 'Sula')).toEqual(spineSize('book-1', 'Sula'))
     const heights = ['a', 'b', 'c', 'book-1', 'f3e1c2a0-9b7d-4c1e-8a2b-1234567890ab'].map((id) => spineSize(id, 'Sula').height)
-    expect(heights.every((h) => h >= 132 && h <= 163)).toBe(true)
+    expect(SPINE_MAX_HEIGHT).toBe(131)
+    expect(SPINE_MAX_HEIGHT).toBeLessThanOrEqual((SHELF_COVER_SIZE * 42) / 32)
+    expect(heights.every((h) => h >= 118 && h <= 131)).toBe(true)
     expect(new Set(heights).size).toBeGreaterThan(1)
   })
 
