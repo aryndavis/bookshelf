@@ -11,6 +11,11 @@ export interface Change {
 export const CHANGES: Change[] = [
   {
     date: '2026-12-25',
+    title: 'New arrivals, spine out',
+    body: 'The New arrivals shelf can show its books spine out, the way they’d stand on a real shelf, or face out as before. Tap Spines or Covers beside the heading, and your browser remembers which you picked.',
+  },
+  {
+    date: '2026-12-25',
     title: 'Change your password',
     body: 'Every librarian can now change their password from the Account panel on their Backup page. If I set up your library, you can swap the one-time password I sent for one of your own.',
   },

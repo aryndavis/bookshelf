@@ -31,7 +31,7 @@ const TILES: Record<Exclude<CoverPattern, 'plain'>, [number, number, [number, nu
 }
 
 // Text on the darker covers is light; on the rest it's ink. Icons use the accent, darkened where it's too pale.
-const DARK_COVERS = new Set<CoverColor>(['wine', 'navy', 'forest'])
+export const DARK_COVERS = new Set<CoverColor>(['wine', 'navy', 'forest'])
 const ICON_COLOR: Partial<Record<CoverColor, string>> = { yellow: '#b07a0a', cream: '#a8844a' }
 
 // Where things go on the 32 × 42 cover.

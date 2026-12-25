@@ -591,6 +591,81 @@ textarea:focus-visible {
   background: var(--card);
 }
 
+/* The Covers / Spines switch beside the shelf's heading. */
+.arrivals-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.shelf-view {
+  display: flex;
+  gap: 6px;
+}
+
+/* Spine out, like the bookshelf on arynlynn.com: books stand close together, each its own height. */
+.arrivals-row.spines {
+  gap: 6px;
+}
+
+.book-spine {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spine-w);
+  height: var(--spine-h);
+  padding: 18px 0;
+  border: 3px solid var(--ink);
+  border-bottom: 0;
+  background: var(--spine-bg);
+  color: var(--spine-ink);
+  box-shadow: inset -5px 0 0 rgba(0, 0, 0, 0.16);
+}
+
+/* Pixel bands near the top and bottom, in the cover's accent color. */
+.book-spine::before,
+.book-spine::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--spine-accent);
+}
+
+.book-spine::before {
+  top: 8px;
+  box-shadow: 0 7px 0 var(--spine-accent);
+}
+
+.book-spine::after {
+  bottom: 9px;
+}
+
+.book-spine-title,
+.add-spine-text {
+  writing-mode: vertical-rl;
+  max-height: 100%;
+  overflow: hidden;
+  font: 500 13px/1 var(--pixel);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.add-slot.add-spine {
+  width: 48px;
+  height: 132px;
+  padding: 6px 0;
+  border-bottom: 0;
+}
+
+.add-slot .add-spine-text {
+  font-size: 11px;
+}
+
 .shelf-plank {
   height: 18px;
   border: 3px solid var(--ink);
