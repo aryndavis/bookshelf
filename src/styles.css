@@ -683,6 +683,15 @@ textarea:focus-visible {
   text-overflow: ellipsis;
 }
 
+/* Long titles wrap onto a second line beside the first; anything past two lines is hidden. (line-clamp would add a
+   "…", but Safari lays vertical text out sideways with it.) */
+.book-spine-title {
+  max-width: 2.1em;
+  line-height: 1.05;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .book-spine-author {
   font: 15px/1 var(--terminal);
   letter-spacing: 0.04em;
