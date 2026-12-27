@@ -3,7 +3,7 @@
 // creates their library, and takes them off the waitlist. The owner sends the password herself.
 
 /** The app's own top-level paths, which no library can take as its handle. Keep in step with src/lib/libraryPath.ts. */
-export const RESERVED = ['add', 'assets', 'backup', 'book', 'borrowing', 'changelog', 'libraries', 'loans', 'signin', 'stats']
+export const RESERVED = ['add', 'assets', 'backup', 'book', 'borrowing', 'changelog', 'libraries', 'loans', 'notes', 'signin', 'stats']
 const HANDLE = /^[a-z0-9][a-z0-9-]{1,29}$/
 const NAME_MAX = 60
 
