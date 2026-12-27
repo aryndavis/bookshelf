@@ -10,6 +10,11 @@ export interface Change {
 
 export const CHANGES: Change[] = [
   {
+    date: '2026-12-27',
+    title: 'Engineering notes',
+    body: 'My library has a new Notes tab, where I write up how parts of the site were built. The first note, One library to many, covers the database changes that let the site hold anyone’s library instead of only mine, with diagrams drawn in the site’s own pixel style.',
+  },
+  {
     date: '2026-12-25',
     title: 'New arrivals, spine out',
     body: 'The New arrivals shelf can show its books spine out, the way they’d stand on a real shelf, or face out as before. Tap Spines or Covers beside the heading, and your browser remembers which you picked.',
