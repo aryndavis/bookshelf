@@ -76,7 +76,7 @@ export default function Layout({ loading = false }: { loading?: boolean }) {
         </div>
         <nav className="main-nav" aria-label="Main">
           <NavLink to="/" end>
-            Catalog <span className="count">{loading ? '…' : books.length}</span>
+            Catalog <span className={loading ? 'count pending' : 'count'}>{loading ? '…' : books.length}</span>
           </NavLink>
           {canEdit && (
             <>

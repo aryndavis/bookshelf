@@ -1,5 +1,5 @@
 // The engineering notes on the site owner's library, newest first. Each has an address under /notes.
-import { lazy } from 'react'
+import ManyLibraries from './ManyLibraries'
 
 export interface Note {
   slug: string
@@ -8,7 +8,7 @@ export interface Note {
   summary: string
   /** ISO date (YYYY-MM-DD) it was written. */
   date: string
-  Body: React.LazyExoticComponent<() => React.JSX.Element>
+  Body: () => React.JSX.Element
 }
 
 export const NOTES: Note[] = [
@@ -17,7 +17,8 @@ export const NOTES: Note[] = [
     title: 'One library to many: the database side',
     summary: 'How this site went from holding my books to holding anyone’s: owners on every row, Row Level Security, locked tables, and migrations you can run twice.',
     date: '2026-12-27',
-    Body: lazy(() => import('./ManyLibraries')),
+    // Part of the main download (about 10 KB), so a note shows with the page instead of after it.
+    Body: ManyLibraries,
   },
 ]
 

@@ -3,7 +3,7 @@ import { config } from '../config'
 import { demoStore, STORAGE_KEY } from '../lib/demoStore'
 import { publicViewMissing, supabase, supabaseStore } from '../lib/supabase'
 import type { ApprovedLibrary, Book, BookInput, Borrowing, BorrowingInput, LibraryInfo, LibraryRequest, Loan, LoanInput } from '../lib/types'
-import { activeLoansFor, emptyLibrary, libraryReducer } from './libraryData'
+import { activeLoansFor, afterLookup, emptyLibrary, libraryBeforeLookup, libraryReducer } from './libraryData'
 import { useAuthSession } from './useAuthSession'
 
 // 'signed-out' only happens when the public view isn't set up (supabase/public-view.sql not run yet):
@@ -61,7 +61,10 @@ export function LibraryProvider({ handle, children }: { handle: string | null; c
   const store = useMemo(() => (supabase ? supabaseStore(supabase) : demoStore()), [])
   // Which library this is: undefined while looking it up, null when there's none at this address.
   // Demo mode has just the one library, in this browser.
-  const [found, setFound] = useState<LibraryInfo | null | undefined>(store.findLibrary ? undefined : { ownerId: null, name: config.libraryName })
+  // The root library is known up front, so its books start loading while the lookup checks it.
+  const [found, setFound] = useState<LibraryInfo | null | undefined>(() =>
+    libraryBeforeLookup(handle, Boolean(store.findLibrary), { ownerId: store.findLibrary ? config.siteOwnerId : null, name: config.libraryName }),
+  )
   // Bumped by Try again when the lookup itself failed.
   const [lookups, setLookups] = useState(0)
   const [status, setStatus] = useState<Status>('loading')
@@ -93,7 +96,7 @@ export function LibraryProvider({ handle, children }: { handle: string | null; c
     if (!store.findLibrary) return
     let current = true
     store.findLibrary(handle).then(
-      (library) => current && setFound(library),
+      (library) => current && setFound((shown) => afterLookup(shown, library)),
       (e: Error) => {
         if (!current) return
         setError(e.message)

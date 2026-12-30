@@ -406,6 +406,11 @@ textarea:focus-visible {
   text-align: center;
 }
 
+/* While the books load: as wide as a two-digit count, so the nav doesn't move when the number arrives. */
+.count.pending {
+  min-width: calc(2ch + 14px);
+}
+
 .count.alert {
   background: var(--stamp-red);
   color: var(--card);
