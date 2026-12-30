@@ -7,8 +7,10 @@ import { WAITLIST_CHANGED } from '../lib/waitlist'
 import { plural } from '../lib/words'
 import { useLibrary } from '../state/LibraryContext'
 import BookCover from './BookCover'
+import LoadingPage from './LoadingPage'
 
-export default function Layout() {
+/** `loading`: the books haven't arrived yet, so show the page's title and a loading line instead of the page. */
+export default function Layout({ loading = false }: { loading?: boolean }) {
   const { mode, libraryName, books, activeLoans, borrowings, canEdit, libraryPath, listRequests } = useLibrary()
   const overdue = [...activeLoans.values()].filter(isOverdue).length
   const borrowed = borrowings.filter((b) => !b.returnedOn)
@@ -74,7 +76,7 @@ export default function Layout() {
         </div>
         <nav className="main-nav" aria-label="Main">
           <NavLink to="/" end>
-            Catalog <span className="count">{books.length}</span>
+            Catalog <span className="count">{loading ? '…' : books.length}</span>
           </NavLink>
           {canEdit && (
             <>
@@ -114,7 +116,7 @@ export default function Layout() {
         )}
       </header>
       <main id="main" tabIndex={-1}>
-        <Outlet />
+        {loading ? <LoadingPage /> : <Outlet />}
       </main>
       <footer className="site-footer">
         <span>✦ {libraryName} ✦ please return books in the condition you found them ✦</span>
