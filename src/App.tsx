@@ -25,7 +25,7 @@ const Backup = lazy(() => import('./pages/Backup'))
 
 /** Shows the login, loading, or error screen until the library is ready. */
 function Gate() {
-  const { status, error, reload, signOut, mode, canEdit } = useLibrary()
+  const { status, error, reload, signOut, mode, canEdit, libraryPath } = useLibrary()
   // A visitor's load can fail before the site's pages (and its sign-in link) are drawn, so the error screen
   // offers the sign-in card too: the owner can still get in when the public view is broken.
   const [signingIn, setSigningIn] = useState(false)
@@ -44,6 +44,9 @@ function Gate() {
       </main>
     )
   }
+  // The main library shows its header and the page's title while the books load, so there's something to read
+  // right away. Someone else's library waits for its name, so the header doesn't show the wrong one first.
+  if (status === 'loading' && libraryPath === '') return <Layout loading />
   if (status === 'loading') {
     return (
       <main className="loading-page" id="main" aria-busy="true">

@@ -38,7 +38,27 @@ export default defineConfig(({ mode }) => {
     apply: 'build',
     generateBundle() {
       const lines = Object.entries({ ...securityHeaders, 'Strict-Transport-Security': 'max-age=31536000' }).map(([k, v]) => `  ${k}: ${v}`)
-      this.emitFile({ type: 'asset', fileName: '_headers', source: `/*\n${lines.join('\n')}\n` })
+      // Files in /assets have a content hash in their names, so a browser can keep them for a year.
+      const cache = '/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n'
+      this.emitFile({ type: 'asset', fileName: '_headers', source: `/*\n${lines.join('\n')}\n${cache}` })
+    },
+  }
+
+  // Speed: name every font file in the page's <head> so the browser fetches them right away. Otherwise a font weight
+  // only starts downloading once text using it appears, and the header re-wraps when it arrives (a layout shift).
+  // Also open the connection to Supabase while the app's code is still downloading.
+  const fastStart: Plugin = {
+    name: 'fast-start',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, ctx) {
+        const fonts = Object.keys(ctx.bundle ?? {}).filter((file) => file.endsWith('.woff2'))
+        return [
+          ...(supabaseOrigin ? [{ tag: 'link', attrs: { rel: 'preconnect', href: supabaseOrigin, crossorigin: '' }, injectTo: 'head' as const }] : []),
+          ...fonts.map((file) => ({ tag: 'link', attrs: { rel: 'preload', href: `/${file}`, as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' as const })),
+        ]
+      },
     },
   }
 
@@ -52,7 +72,7 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [react(), headersFile],
+    plugins: [react(), headersFile, fastStart],
     build: {
       assetsInlineLimit: 0,
       rollupOptions: {

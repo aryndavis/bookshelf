@@ -1,4 +1,4 @@
-import type { Book, Borrowing, LibraryData, Loan } from '../lib/types'
+import type { Book, Borrowing, LibraryData, LibraryInfo, Loan } from '../lib/types'
 
 export type LibraryAction =
   | { type: 'loaded'; data: LibraryData }
@@ -47,4 +47,19 @@ export function libraryReducer(state: LibraryData, action: LibraryAction): Libra
 export function activeLoansFor({ books, loans }: Pick<LibraryData, 'books' | 'loans'>) {
   const bookIds = new Set(books.map((b) => b.id))
   return new Map(loans.filter((l) => !l.returnedOn && bookIds.has(l.bookId)).map((l) => [l.bookId, l]))
+}
+
+/**
+ * Which library to show before the lookup answers: undefined means wait for it. The root library is known up front
+ * (`root`), so its books can load at once. Without a lookup (demo mode), there's only the one library.
+ */
+export function libraryBeforeLookup(handle: string | null, hasLookup: boolean, root: LibraryInfo): LibraryInfo | undefined {
+  if (!hasLookup || handle === null) return root
+  return undefined
+}
+
+/** The lookup's answer, keeping the library already shown when it's the same one, so its books don't load twice. */
+export function afterLookup(shown: LibraryInfo | null | undefined, found: LibraryInfo | null): LibraryInfo | null {
+  if (shown && found && shown.ownerId === found.ownerId && shown.name === found.name) return shown
+  return found
 }

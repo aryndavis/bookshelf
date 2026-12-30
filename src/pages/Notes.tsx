@@ -1,5 +1,4 @@
 // Engineering notes: how parts of the library were built. Only on the site owner's library, at /notes.
-import { Suspense } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import NotInCatalog from '../components/NotInCatalog'
 import Panel from '../components/Panel'
@@ -22,9 +21,7 @@ export default function Notes() {
         </p>
         <p className="change-date">{formatDate(note.date)}</p>
         <h1 id="note-title">{note.title}</h1>
-        <Suspense fallback={<p className="hint">Opening the note…</p>}>
-          <note.Body />
-        </Suspense>
+        <note.Body />
       </article>
     )
   }

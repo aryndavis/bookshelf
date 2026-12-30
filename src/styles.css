@@ -92,6 +92,9 @@ main {
   margin: 0 auto;
   padding: 8px var(--gutter) 64px;
   outline: none;
+  /* At least a screen tall, so the footer starts below the fold and isn't pushed down when a page's content
+     arrives (a note's text loads after the page, for one). */
+  min-height: 100vh;
 }
 
 /* ---------- Buttons & forms ---------- */
@@ -401,6 +404,11 @@ textarea:focus-visible {
   background: var(--card);
   font: 18px/1.1 var(--terminal);
   text-align: center;
+}
+
+/* While the books load: as wide as a two-digit count, so the nav doesn't move when the number arrives. */
+.count.pending {
+  min-width: calc(2ch + 14px);
 }
 
 .count.alert {
