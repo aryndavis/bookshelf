@@ -138,6 +138,14 @@ function Gate() {
 // app stays relative to whichever library this is.
 const handle = libraryHandle(window.location.pathname)
 
+// Aryn's library at the root shows up in search. Anyone else's library stays out of search engines unless they ask.
+if (handle) {
+  const robots = document.createElement('meta')
+  robots.name = 'robots'
+  robots.content = 'noindex'
+  document.head.append(robots)
+}
+
 export default function App() {
   return (
     <BrowserRouter basename={handle ? `/${handle}` : undefined}>

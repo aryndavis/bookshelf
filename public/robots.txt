@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /signin
+Disallow: /add
+Disallow: /loans
+Disallow: /borrowing
+Disallow: /backup
+Disallow: /book/*/edit
+
+Sitemap: https://library.arynlynn.com/sitemap.xml
